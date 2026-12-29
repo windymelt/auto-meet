@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Auto Meet
+Comment=Opens Google Meet meetings when they start
+Exec=auto-meet
+Icon=camera-web-symbolic
+Terminal=false
