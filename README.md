@@ -16,6 +16,7 @@ A GNOME tray app that opens your Google Meet meetings in the browser when they s
 
 - GNOME with the [AppIndicator and KStatusNotifierItem Support](https://extensions.gnome.org/extension/615/appindicator-support/) extension
 - glibc 2.34 or later
+- libdbus, libcurl, OpenSSL 3, libidn2 and zlib
 
 ## Setup
 
@@ -46,7 +47,7 @@ showCountdown = true
 
 ## Development
 
-You need sbt and GraalVM 25, with `JAVA_HOME` set to GraalVM.
+You need sbt, a JDK, Clang, and the development packages of libdbus, libcurl, OpenSSL, libidn2 and zlib.
 
 Run the tests:
 
@@ -63,17 +64,9 @@ sbt "scalafixAll; scruff check --fix; scruffFmt"
 Build the app and install it:
 
 ```sh
-sbt nativeImage
-install -Dm755 target/out/jvm/scala-*/auto-meet/native-image/auto-meet ~/.local/bin/auto-meet
+sbt nativeLinkReleaseFast
+install -Dm755 target/out/native0.5/scala-*/auto-meet/auto-meet-release-fast ~/.local/bin/auto-meet
 ```
-
-After changing the D-Bus code or a dependency, update the native image's class list. This starts the app; use the changed features, then choose Quit from the tray menu:
-
-```sh
-sbt nativeImageRunAgent
-```
-
-Pushing a tag such as `v0.1.0` builds the app on GitHub Actions and creates a draft release.
 
 ## License
 

@@ -16,6 +16,7 @@ Google Meetの会議を、開始時刻にブラウザで開くGNOME用のトレ�
 
 - GNOMEと、拡張機能[AppIndicator and KStatusNotifierItem Support](https://extensions.gnome.org/extension/615/appindicator-support/)
 - glibc 2.34以降
+- libdbus、libcurl、OpenSSL 3、libidn2、zlib
 
 ## 導入
 
@@ -46,7 +47,7 @@ showCountdown = true
 
 ## 開発
 
-sbtとGraalVM 25が必要です。`JAVA_HOME` にGraalVMを指定します。
+sbt、JDK、Clangと、libdbus、libcurl、OpenSSL、libidn2、zlibの開発用パッケージが必要です。
 
 テストを実行します。
 
@@ -63,17 +64,9 @@ sbt "scalafixAll; scruff check --fix; scruffFmt"
 アプリをビルドして導入します。
 
 ```sh
-sbt nativeImage
-install -Dm755 target/out/jvm/scala-*/auto-meet/native-image/auto-meet ~/.local/bin/auto-meet
+sbt nativeLinkReleaseFast
+install -Dm755 target/out/native0.5/scala-*/auto-meet/auto-meet-release-fast ~/.local/bin/auto-meet
 ```
-
-D-Busのコードや依存ライブラリを変更したら、ネイティブイメージ用のクラス一覧を更新します。次のコマンドでアプリが起動するので、変更した機能を使ってから、トレイメニューの「終了」を選びます。
-
-```sh
-sbt nativeImageRunAgent
-```
-
-`v0.1.0` のようなタグをpushすると、GitHub Actionsがアプリをビルドし、下書きのリリースを作成します。
 
 ## ライセンス
 
