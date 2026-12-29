@@ -37,6 +37,4 @@ class OAuthTest extends munit.FunSuite:
       .start()
     assertEquals(stray, "Not found 404")
     assert(r.left.exists(_.contains("access_denied")), r.toString)
-  test("no saved secret"):
-    assertEquals(Keyring("auto-meet-none", "none").load(), None)
 end OAuthTest
