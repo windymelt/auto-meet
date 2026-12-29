@@ -15,7 +15,8 @@ lazy val root = (project in file("."))
     ),
     Compile / mainClass := Some("dev.capslock.automeet.main"),
     nativeImageInstalled := true,
-    nativeImageOptions += "--no-fallback",
+    // By default the app would need a CPU with AVX2.
+    nativeImageOptions ++= Seq("--no-fallback", "-march=compatibility"),
     // nativeImageRunAgent adds the classes that the run used by reflection to the list that
     // nativeImage reads. Merging keeps the classes that the run did not use.
     nativeImageAgentMerge := true,

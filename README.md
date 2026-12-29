@@ -15,7 +15,7 @@ A GNOME tray app that opens your Google Meet meetings in the browser when they s
 ## Requirements
 
 - GNOME with the [AppIndicator and KStatusNotifierItem Support](https://extensions.gnome.org/extension/615/appindicator-support/) extension
-- glibc 2.34 or later, and an x86-64 CPU with AVX2
+- glibc 2.34 or later, and an x86-64 CPU
 
 ## Setup
 

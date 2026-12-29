@@ -15,7 +15,7 @@ Google Meetの会議を、開始時刻にブラウザで開くGNOME用のトレ�
 ## 必要なもの
 
 - GNOMEと、拡張機能[AppIndicator and KStatusNotifierItem Support](https://extensions.gnome.org/extension/615/appindicator-support/)
-- glibc 2.34以降と、AVX2に対応したx86-64のCPU
+- glibc 2.34以降と、x86-64のCPU
 
 ## 導入
 
