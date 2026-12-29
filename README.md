@@ -7,8 +7,7 @@ It opens meetings that you accepted or created on your primary Google calendar, 
 ## Requirements
 
 - GNOME with the AppIndicator and KStatusNotifierItem Support extension
-- Java 21 or later
-- Scala CLI, to build
+- To build: Scala CLI and GraalVM 25, whose `native-image` is on the `PATH`. The build uses about 4 GB of memory.
 
 ## Setup
 
@@ -17,7 +16,7 @@ It opens meetings that you accepted or created on your primary Google calendar, 
 3. Install the app and start it at login:
 
    ```sh
-   scala-cli --power package . -o ~/.local/bin/auto-meet -f
+   native-image --no-fallback -cp "$(scala-cli compile --print-class-path .)" -o ~/.local/bin/auto-meet automeet.main
    mkdir -p ~/.config/autostart && cp auto-meet.desktop ~/.config/autostart/
    ```
 
@@ -29,4 +28,11 @@ The login is kept in the desktop's keyring and only allows reading calendar even
 
 ```sh
 scala-cli test .
+```
+
+dbus-java looks up classes at run time, so the native image needs the list in `resources/META-INF/native-image/automeet`. After changing the D-Bus code or a dependency, update the list by running the app on the JVM and using the changed features:
+
+```sh
+java -agentlib:native-image-agent=config-merge-dir=resources/META-INF/native-image/automeet \
+  -cp "$(scala-cli compile --print-class-path .)" automeet.main
 ```

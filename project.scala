@@ -2,6 +2,7 @@
 //> using jvm 21
 //> using options -deprecation -feature -Wunused:all
 //> using mainClass automeet.main
+//> using resourceDir resources
 //> using dep com.github.hypfvieh:dbus-java-core:5.2.2
 //> using dep com.github.hypfvieh:dbus-java-transport-native-unixsocket:5.2.2
 //> using dep com.lihaoyi::upickle:4.4.3
