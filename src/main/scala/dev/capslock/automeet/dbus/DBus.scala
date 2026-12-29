@@ -54,7 +54,6 @@ private object lib:
   @blocking def dbus_bus_add_match(c: Ptr0, rule: CString, e: Ptr0): Unit = extern
   @blocking def dbus_connection_read_write(c: Ptr0, ms: CInt): CInt = extern
   def dbus_connection_pop_message(c: Ptr0): Ptr0 = extern
-  @blocking def dbus_connection_flush(c: Ptr0): Unit = extern
   def dbus_connection_send(c: Ptr0, m: Ptr0, serial: Ptr0): CInt = extern
   @blocking def dbus_connection_send_with_reply_and_block(c: Ptr0, m: Ptr0, ms: CInt, e: Ptr0): Ptr0 = extern
   def dbus_message_new_method_call(d: CString, p: CString, i: CString, m: CString): Ptr0 = extern
@@ -124,7 +123,7 @@ class Connection:
 
   /** Answers incoming messages with `handle` until the connection closes. None answers with an error. */
   def serve(handle: Call => Option[Seq[Value]]): Unit =
-    // Other threads cannot send while this one waits, so it waits briefly each time.
+    // A message that another thread sends during the wait stays queued until the wait ends, so each wait is brief.
     while dbus_connection_read_write(c, 100) != 0 do
       var m = dbus_connection_pop_message(c)
       while m != null do
@@ -148,9 +147,10 @@ class Connection:
 
   private def send(m: CVoidPtr, args: Seq[Value]): Unit =
     append(m, args)
+    // This returns without waiting. While another thread waits in `serve`, the message stays queued, and
+    // that thread writes it out when its wait ends.
     dbus_connection_send(c, m, null)
     dbus_message_unref(m)
-    dbus_connection_flush(c)
 end Connection
 
 object Connection:
