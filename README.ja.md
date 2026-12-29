@@ -16,7 +16,7 @@ Google Meetの会議を、開始時刻にブラウザで開くGNOME用のトレ�
 
 - GNOMEと、拡張機能[AppIndicator and KStatusNotifierItem Support](https://extensions.gnome.org/extension/615/appindicator-support/)
 - glibc 2.34以降
-- libdbus、libcurl、OpenSSL 3、libidn2
+- libdbus、libcurl、OpenSSL 3、libidn2、zlib
 
 ## 導入
 

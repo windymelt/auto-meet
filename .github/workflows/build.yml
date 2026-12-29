@@ -41,24 +41,26 @@ jobs:
       NAME: auto-meet-${{ matrix.arch }}-linux
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: graalvm/setup-graalvm@aa9f8f0403ea5923f3136e7d965d41f98c28ac37 # v1.6.11
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
-          distribution: graalvm-community
-          version: "25.6.5.1" # JDK 25.0.5.1. java-version finds only releases up to 25.0.2.
+          distribution: temurin
+          java-version: "25"
           cache: sbt
       - uses: sbt/setup-sbt@9491e4c02f17d1c7117b88ca1d882a6eb61c1895 # v1.6.1
+      - name: Install the compiler and the libraries that the app links to
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang libdbus-1-dev libcurl4-openssl-dev libssl-dev libidn2-dev zlib1g-dev
 
       - name: Test and build
-        run: sbt "testFull; nativeImage"
+        run: sbt "testFull; nativeLinkReleaseFast"
 
       - name: Package
         run: |
           mkdir "$NAME"
-          cp target/out/jvm/scala-*/auto-meet/native-image/auto-meet auto-meet.desktop LICENSE "$NAME"
+          cp target/out/native0.5/scala-*/auto-meet/auto-meet-release-fast "$NAME/auto-meet"
+          cp auto-meet.desktop LICENSE "$NAME"
           cp -r licenses "$NAME"
-          # The app contains parts of GraalVM and its JDK.
-          mkdir "$NAME/licenses/graalvm"
-          cp -rL "$JAVA_HOME"/{LICENSE_NATIVEIMAGE.txt,THIRD_PARTY_LICENSE.txt,legal} "$NAME/licenses/graalvm"
           tar czf "$NAME.tar.gz" "$NAME"
 
       - name: Check that the app runs with the glibc version in the README
@@ -66,6 +68,14 @@ jobs:
           newest=$(objdump -T "$NAME/auto-meet" | grep -oP 'GLIBC_\K[0-9.]+' | sort -Vu | tail -1)
           echo "The app needs glibc $newest"
           printf '%s\n' "$newest" 2.34 | sort -VC
+
+      - name: Check that the app needs only the libraries in the README
+        run: |
+          objdump -p "$NAME/auto-meet" | awk '/NEEDED/ { print $2 }' | sort > needed.txt
+          cat needed.txt
+          # libc, libm and the loader are parts of glibc.
+          others=$(grep -vE '^(libdbus-1\.so\.3|libcurl\.so\.4|libcrypto\.so\.3|libidn2\.so\.0|libz\.so\.1|libc\.so\.6|libm\.so\.6|ld-linux-.*)$' needed.txt || true)
+          test -z "$others"
 
       - name: Check that the app serves its tray menu
         run: |
