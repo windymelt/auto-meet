@@ -54,6 +54,12 @@ Run the tests:
 sbt test
 ```
 
+Format the code and remove what is unused. CI rejects code that these commands would change:
+
+```sh
+sbt "scalafixAll; scruff check --fix; scruffFmt"
+```
+
 Build the app and install it:
 
 ```sh

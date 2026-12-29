@@ -1,6 +1,7 @@
 package dev.capslock.automeet
 
-import java.time.{Duration, Instant, ZoneId}
+import java.time.{ Duration, Instant, ZoneId }
+
 
 /** A calendar event on Google Meet that the user attends, or may attend if it is not `confirmed`. */
 case class Meeting(id: String, title: String, start: Instant, end: Instant, url: String, confirmed: Boolean):
@@ -20,9 +21,9 @@ object Meeting:
   val OpenWindow: Duration = Duration.ofMinutes(10)
 
   /** Returns those of `meetings` that start after `now` on the same day in `zone`, in order.
-    *
-    * Of those that start at the same time, the confirmed ones come first.
-    */
+   *
+   *  Of those that start at the same time, the confirmed ones come first.
+   */
   def upcomingToday(meetings: Vector[Meeting], now: Instant, zone: ZoneId): Vector[Meeting] =
     val today = now.atZone(zone).toLocalDate
     meetings

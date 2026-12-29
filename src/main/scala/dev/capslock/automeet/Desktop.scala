@@ -3,11 +3,11 @@ package dev.capslock.automeet
 import java.lang.ProcessBuilder.Redirect
 import java.nio.file.Path
 
+
 /** Operations on the user's desktop session. */
 object Desktop:
 
-  def notify(title: String, body: String): Unit =
-    run("notify-send", "--app-name=Auto Meet", "--", title, body)
+  def notify(title: String, body: String): Unit = run("notify-send", "--app-name=Auto Meet", "--", title, body)
 
   /** Opens `url` in the default browser. */
   def openUrl(url: String): Unit = run("xdg-open", url)
