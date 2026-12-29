@@ -15,7 +15,7 @@ A GNOME tray app that opens your Google Meet meetings in the browser when they s
 ## Requirements
 
 - GNOME with the [AppIndicator and KStatusNotifierItem Support](https://extensions.gnome.org/extension/615/appindicator-support/) extension
-- glibc 2.34 or later, and an x86-64 CPU
+- glibc 2.34 or later
 
 ## Setup
 
@@ -24,9 +24,9 @@ A GNOME tray app that opens your Google Meet meetings in the browser when they s
 3. Download the app, and make it start at login:
 
    ```sh
-   curl -fL https://github.com/windymelt/auto-meet/releases/latest/download/auto-meet-x86_64-linux.tar.gz | tar xz
-   install -Dm755 auto-meet-x86_64-linux/auto-meet ~/.local/bin/auto-meet
-   install -Dm644 auto-meet-x86_64-linux/auto-meet.desktop ~/.config/autostart/auto-meet.desktop
+   curl -fL https://github.com/windymelt/auto-meet/releases/latest/download/auto-meet-$(uname -m)-linux.tar.gz | tar xz
+   install -Dm755 auto-meet-$(uname -m)-linux/auto-meet ~/.local/bin/auto-meet
+   install -Dm644 auto-meet-$(uname -m)-linux/auto-meet.desktop ~/.config/autostart/auto-meet.desktop
    ```
 
 4. Run `auto-meet`, and choose Log in from the tray menu.

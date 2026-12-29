@@ -15,7 +15,7 @@ Google Meetの会議を、開始時刻にブラウザで開くGNOME用のトレ�
 ## 必要なもの
 
 - GNOMEと、拡張機能[AppIndicator and KStatusNotifierItem Support](https://extensions.gnome.org/extension/615/appindicator-support/)
-- glibc 2.34以降と、x86-64のCPU
+- glibc 2.34以降
 
 ## 導入
 
@@ -24,9 +24,9 @@ Google Meetの会議を、開始時刻にブラウザで開くGNOME用のトレ�
 3. アプリをダウンロードし、ログイン時に自動で起動するようにします。
 
    ```sh
-   curl -fL https://github.com/windymelt/auto-meet/releases/latest/download/auto-meet-x86_64-linux.tar.gz | tar xz
-   install -Dm755 auto-meet-x86_64-linux/auto-meet ~/.local/bin/auto-meet
-   install -Dm644 auto-meet-x86_64-linux/auto-meet.desktop ~/.config/autostart/auto-meet.desktop
+   curl -fL https://github.com/windymelt/auto-meet/releases/latest/download/auto-meet-$(uname -m)-linux.tar.gz | tar xz
+   install -Dm755 auto-meet-$(uname -m)-linux/auto-meet ~/.local/bin/auto-meet
+   install -Dm644 auto-meet-$(uname -m)-linux/auto-meet.desktop ~/.config/autostart/auto-meet.desktop
    ```
 
 4. `auto-meet` を起動し、トレイメニューから「ログイン」を選びます。
