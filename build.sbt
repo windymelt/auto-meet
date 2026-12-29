@@ -1,4 +1,4 @@
-scalaVersion := "3.3.7"
+scalaVersion := "3.10.1"
 semanticdbEnabled := true
 
 lazy val root = (project in file("."))

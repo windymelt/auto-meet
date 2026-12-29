@@ -72,8 +72,11 @@ jobs:
             "$NAME/auto-meet" & sleep 5
             busctl --user call -- "org.kde.StatusNotifierItem-$!-1" /MenuBar \
               com.canonical.dbusmenu GetLayout iias 0 -1 0 | tee menu.txt
+            busctl --user call "org.kde.StatusNotifierItem-$!-1" /StatusNotifierItem \
+              org.freedesktop.DBus.Properties GetAll s org.kde.StatusNotifierItem | tee icon.txt
             kill $!'
           grep -q '"Quit"' menu.txt
+          grep -q '"IconName"' icon.txt
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

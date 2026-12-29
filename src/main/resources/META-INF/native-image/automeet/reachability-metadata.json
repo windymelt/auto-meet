@@ -122,7 +122,22 @@
       "type": "dev.capslock.automeet.tray.DBusMenu$LayoutUpdated"
     },
     {
-      "type": "dev.capslock.automeet.tray.ItemObject"
+      "type": "dev.capslock.automeet.tray.ItemObject",
+      "methods": [
+        {
+          "name": "Get",
+          "parameterTypes": [
+            "java.lang.String",
+            "java.lang.String"
+          ]
+        },
+        {
+          "name": "GetAll",
+          "parameterTypes": [
+            "java.lang.String"
+          ]
+        }
+      ]
     },
     {
       "type": "dev.capslock.automeet.tray.MenuItemProperties",
@@ -165,6 +180,19 @@
             "java.lang.String",
             "org.freedesktop.dbus.types.Variant",
             "org.freedesktop.dbus.types.UInt32"
+          ]
+        },
+        {
+          "name": "Get",
+          "parameterTypes": [
+            "java.lang.String",
+            "java.lang.String"
+          ]
+        },
+        {
+          "name": "GetAll",
+          "parameterTypes": [
+            "java.lang.String"
           ]
         },
         {
