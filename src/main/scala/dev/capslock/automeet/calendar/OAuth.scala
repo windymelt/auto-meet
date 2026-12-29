@@ -1,13 +1,9 @@
 package dev.capslock.automeet.calendar
 
-import com.sun.net.httpserver.HttpServer
-import dev.capslock.automeet.{ FetchError, Messages }
-import java.net.http.{ HttpRequest, HttpResponse }
-import java.net.{ InetAddress, InetSocketAddress, URI, URLDecoder }
+import dev.capslock.automeet.{ FetchError, Messages, Platform }
+import java.net.{ InetAddress, ServerSocket, SocketTimeoutException, URLDecoder }
 import java.nio.charset.StandardCharsets.UTF_8
-import java.security.{ MessageDigest, SecureRandom }
 import java.time.Instant
-import java.util.concurrent.{ CompletableFuture, TimeUnit, TimeoutException }
 import java.util.Base64
 import upickle.default.{ Reader, read }
 
@@ -44,37 +40,50 @@ private[calendar] class OAuth(client: OAuthClient, keyring: Keyring)(using messa
   def login(openUrl: String => Unit): Either[String, Unit] =
     val verifier = randomString()
     val state = randomString()
-    val redirect = CompletableFuture[Map[String, String]]()
-    val server = HttpServer.create(InetSocketAddress(InetAddress.getByName("127.0.0.1"), 0), 0)
+    val server = ServerSocket(0, 0, InetAddress.getByName("127.0.0.1"))
     try
-      server.createContext("/", exchange => {
-        val query = parseQuery(Option(exchange.getRequestURI.getRawQuery).getOrElse(""))
-        val isRedirect = query.get("state").contains(state)
-        val body = (if isRedirect then messages.closeThisTab else "Not found").getBytes(UTF_8)
-        exchange.getResponseHeaders.set("Content-Type", "text/plain; charset=utf-8")
-        exchange.sendResponseHeaders(if isRedirect then 200 else 404, body.length)
-        exchange.getResponseBody.write(body)
-        exchange.close()
-        if isRedirect then redirect.complete(query)
-      })
-      server.start()
-      val redirectUri = s"http://127.0.0.1:${server.getAddress.getPort}"
+      val redirectUri = s"http://127.0.0.1:${server.getLocalPort}"
       openUrl(s"$AuthUrl?${Http.formEncode(Map(
           "client_id" -> client.client_id,
           "redirect_uri" -> redirectUri,
           "response_type" -> "code",
           "scope" -> Scope,
-          "code_challenge" -> base64(MessageDigest.getInstance("SHA-256").digest(verifier.getBytes(UTF_8))),
+          "code_challenge" -> base64(Platform.sha256(verifier.getBytes(UTF_8))),
           "code_challenge_method" -> "S256",
           "state" -> state
         ))}")
-      val query = redirect.get(LoginTimeoutMinutes, TimeUnit.MINUTES)
+      val query = awaitRedirect(server, state)
       query.get("code") match
         case None       => Left(messages.googleAnswered(query.getOrElse("error", "?")))
         case Some(code) => exchangeCode(code, verifier, redirectUri)
-    catch case _: TimeoutException => Left(messages.loginTimedOut(LoginTimeoutMinutes))
-    finally server.stop(1)
+    catch case _: SocketTimeoutException => Left(messages.loginTimedOut(LoginTimeoutMinutes))
+    finally server.close()
   end login
+
+  /** Answers requests until the one that carries `state`, and returns its query. */
+  private def awaitRedirect(server: ServerSocket, state: String): Map[String, String] =
+    val deadline = Instant.now().plusSeconds(LoginTimeoutMinutes * 60)
+    Iterator
+      .continually:
+        server.setSoTimeout(math.max(1, deadline.toEpochMilli - Instant.now().toEpochMilli).toInt)
+        val socket = server.accept()
+        try
+          socket.setSoTimeout(5000)
+          val in = java.io.BufferedReader(java.io.InputStreamReader(socket.getInputStream, UTF_8))
+          val target = Option(in.readLine()).getOrElse("").split(' ').lift(1).getOrElse("")
+          Iterator.continually(Option(in.readLine())).takeWhile(_.exists(_.nonEmpty)).foreach(_ => ())
+          val query = parseQuery(target.dropWhile(_ != '?').drop(1))
+          val ok = query.get("state").contains(state)
+          val body = (if ok then messages.closeThisTab else "Not found").getBytes(UTF_8)
+          val head = s"HTTP/1.1 ${if ok then "200 OK" else "404 Not Found"}\r\nContent-Type: text/plain; charset=utf-8\r\n" +
+            s"Content-Length: ${body.length}\r\nConnection: close\r\n\r\n"
+          socket.getOutputStream.write(head.getBytes(UTF_8) ++ body)
+          Option.when(ok)(query)
+        catch case _: java.io.IOException => None
+        finally socket.close()
+      .flatten
+      .next()
+  end awaitRedirect
 
   private def exchangeCode(code: String, verifier: String, redirectUri: String): Either[String, Unit] =
     val response = requestToken(
@@ -109,14 +118,9 @@ private[calendar] class OAuth(client: OAuthClient, keyring: Keyring)(using messa
     cached = Some((token.access_token, Instant.now().plusSeconds(token.expires_in)))
     token.access_token
 
-  private def requestToken(parameters: (String, String)*): HttpResponse[String] =
+  private def requestToken(parameters: (String, String)*): Response =
     val form = parameters.toMap ++ Map("client_id" -> client.client_id, "client_secret" -> client.client_secret)
-    Http.send(
-      HttpRequest
-        .newBuilder(URI.create(TokenUrl))
-        .header("Content-Type", "application/x-www-form-urlencoded")
-        .POST(HttpRequest.BodyPublishers.ofString(Http.formEncode(form)))
-    )
+    Http.postForm(TokenUrl, form)
 end OAuth
 
 private[calendar] object OAuth:
@@ -130,10 +134,7 @@ private[calendar] object OAuth:
 
   private case class TokenError(error: String) derives Reader
 
-  private def randomString(): String =
-    val bytes = new Array[Byte](32)
-    SecureRandom().nextBytes(bytes)
-    base64(bytes)
+  private def randomString(): String = base64(Platform.randomBytes(32))
 
   private def base64(bytes: Array[Byte]): String = Base64.getUrlEncoder.withoutPadding.encodeToString(bytes)
 
@@ -142,6 +143,6 @@ private[calendar] object OAuth:
       .split('&')
       .map(_.split("=", 2))
       .collect:
-        case Array(k, v) => k -> URLDecoder.decode(v, UTF_8)
+        case Array(k, v) => k -> URLDecoder.decode(v, "UTF-8")
       .toMap
 end OAuth

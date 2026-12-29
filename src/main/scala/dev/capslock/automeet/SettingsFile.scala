@@ -1,8 +1,8 @@
 package dev.capslock.automeet
 
-import com.typesafe.config.parser.ConfigDocumentFactory
-import com.typesafe.config.{ ConfigFactory, ConfigParseOptions }
 import java.nio.file.{ Files, Path }
+import org.ekrich.config.parser.ConfigDocumentFactory
+import org.ekrich.config.{ ConfigFactory, ConfigParseOptions }
 import scala.util.Try
 
 
@@ -35,7 +35,7 @@ end SettingsFile
 
 object SettingsFile:
   /** Without this, a file that cannot be read counts as empty. */
-  private val Strict = ConfigParseOptions.defaults().setAllowMissing(false)
+  private val Strict = ConfigParseOptions.defaults.setAllowMissing(false)
 
   private def keyOf(part: LabelPart): String =
     part match

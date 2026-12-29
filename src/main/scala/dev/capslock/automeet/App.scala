@@ -2,7 +2,7 @@ package dev.capslock.automeet
 
 import dev.capslock.automeet.tray.{ MenuItem, Tray }
 import java.time.format.DateTimeFormatter
-import java.time.{ Duration, Instant, ZoneId }
+import java.time.{ Duration, Instant }
 import java.util.concurrent.{ Executors, TimeUnit }
 import scala.util.control.NonFatal
 
@@ -14,7 +14,7 @@ class App(calendar: CalendarSource, settings: SettingsFile, openUrl: String => U
   import App.*
 
   // Every field below is read and written only on `mainThread`. Blocking calls to the calendar
-  // run on virtual threads and post their results back to it.
+  // run on their own threads and post their results back to it.
   private val mainThread = Executors.newSingleThreadScheduledExecutor()
   private val tray = Tray("auto-meet", "Auto Meet")
 
@@ -88,7 +88,7 @@ class App(calendar: CalendarSource, settings: SettingsFile, openUrl: String => U
     openUrl(meeting.url)
 
   private def render(now: Instant): Unit =
-    val zone = ZoneId.systemDefault()
+    val zone = Platform.zone
     val upcoming = Meeting
       .upcomingToday(meetings, now, zone)
       .map(m => MenuItem.Action(s"${TimeFormat.format(m.start.atZone(zone))}  ${m.mark}${m.title}", onMain(open(m)), m))
@@ -116,9 +116,10 @@ class App(calendar: CalendarSource, settings: SettingsFile, openUrl: String => U
     () => mainThread.execute(() => guarded { action; render(Instant.now()) })
 
   private def inBackground[A](work: => A)(andThen: A => Unit): Unit =
-    Thread.startVirtualThread: () =>
+    Thread: () =>
       val result = work
       onMain(andThen(result))()
+    .start()
 end App
 
 object App:

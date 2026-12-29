@@ -2,10 +2,9 @@ package dev.capslock.automeet
 
 import dev.capslock.automeet.calendar.GoogleCalendar
 import java.util.concurrent.CountDownLatch
-import java.util.Locale
 
 @main def main(): Unit =
-  given messages: Messages = Messages.of(Locale.getDefault)
+  given messages: Messages = Messages.of(Platform.locale)
   GoogleCalendar.load() match
     case Left(problem) =>
       Desktop.notify(messages.cannotStart, problem)

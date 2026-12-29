@@ -1,8 +1,6 @@
 package dev.capslock.automeet.calendar
 
 import dev.capslock.automeet.{ CalendarSource, Desktop, FetchError, Meeting, Messages }
-import java.net.http.HttpRequest
-import java.net.URI
 import java.nio.file.Files
 import java.time.Instant
 import scala.util.control.NonFatal
@@ -41,10 +39,8 @@ class GoogleCalendar private (oauth: OAuth)(using Messages) extends CalendarSour
       "maxAttendees" -> "1",
       "fields" -> GoogleCalendar.Fields,
     ) ++ Option.when(pageToken.nonEmpty)("pageToken" -> pageToken)
-    val request = HttpRequest
-      .newBuilder(URI.create(s"${GoogleCalendar.EventsUrl}?${Http.formEncode(query)}"))
-      .header("Authorization", s"Bearer $token")
-    val response = Http.send(request)
+    val response =
+      Http.get(s"${GoogleCalendar.EventsUrl}?${Http.formEncode(query)}", Map("Authorization" -> s"Bearer $token"))
     if response.statusCode == 401 then oauth.forgetAccessToken()
     if response.statusCode != 200 then sys.error(s"HTTP ${response.statusCode}: ${response.body}")
     upickle.default.read[EventPage](response.body)

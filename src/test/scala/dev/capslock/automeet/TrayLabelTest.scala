@@ -1,12 +1,12 @@
 package dev.capslock.automeet
 
-import java.time.{ Instant, ZoneId }
+import java.time.{ Instant, OffsetDateTime, ZoneId }
 
 
 class TrayLabelTest extends munit.FunSuite:
   private val zone = ZoneId.of("Asia/Tokyo")
 
-  private def at(time: String): Instant = Instant.parse(s"2027-01-05T$time+09:00")
+  private def at(time: String): Instant = OffsetDateTime.parse(s"2027-01-05T$time+09:00").toInstant
 
   private def meeting(title: String, start: String, end: String) = Meeting(
     title,
