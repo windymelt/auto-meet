@@ -1,5 +1,7 @@
 # Auto Meet
 
+English | [日本語](README.ja.md)
+
 A GNOME tray app that opens your Google Meet meetings in the browser when they start.
 
 - Opens the meetings you accepted or created on your primary Google calendar, with the right Google account
