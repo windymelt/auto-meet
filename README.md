@@ -49,3 +49,7 @@ dbus-java looks up classes at run time, so the native image needs the list in `s
 ```sh
 sbt nativeImageRunAgent
 ```
+
+## License
+
+[BSD 3-Clause](LICENSE)
