@@ -24,9 +24,9 @@ A GNOME tray app that opens your Google Meet meetings in the browser when they s
 3. Download the app, and make it start at login:
 
    ```sh
-   curl -fL --create-dirs -o ~/.local/bin/auto-meet https://github.com/windymelt/auto-meet/releases/latest/download/auto-meet
-   chmod +x ~/.local/bin/auto-meet
-   curl -fL --create-dirs -o ~/.config/autostart/auto-meet.desktop https://raw.githubusercontent.com/windymelt/auto-meet/main/auto-meet.desktop
+   curl -fL https://github.com/windymelt/auto-meet/releases/latest/download/auto-meet-x86_64-linux.tar.gz | tar xz
+   install -Dm755 auto-meet-x86_64-linux/auto-meet ~/.local/bin/auto-meet
+   install -Dm644 auto-meet-x86_64-linux/auto-meet.desktop ~/.config/autostart/auto-meet.desktop
    ```
 
 4. Run `auto-meet`, and choose Log in from the tray menu.
@@ -66,6 +66,8 @@ After changing the D-Bus code or a dependency, update the native image's class l
 ```sh
 sbt nativeImageRunAgent
 ```
+
+Pushing a tag such as `v0.1.0` builds the app on GitHub Actions and creates a draft release.
 
 ## License
 

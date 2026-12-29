@@ -24,9 +24,9 @@ Google Meetの会議を、開始時刻にブラウザで開くGNOME用のトレ�
 3. アプリをダウンロードし、ログイン時に自動で起動するようにします。
 
    ```sh
-   curl -fL --create-dirs -o ~/.local/bin/auto-meet https://github.com/windymelt/auto-meet/releases/latest/download/auto-meet
-   chmod +x ~/.local/bin/auto-meet
-   curl -fL --create-dirs -o ~/.config/autostart/auto-meet.desktop https://raw.githubusercontent.com/windymelt/auto-meet/main/auto-meet.desktop
+   curl -fL https://github.com/windymelt/auto-meet/releases/latest/download/auto-meet-x86_64-linux.tar.gz | tar xz
+   install -Dm755 auto-meet-x86_64-linux/auto-meet ~/.local/bin/auto-meet
+   install -Dm644 auto-meet-x86_64-linux/auto-meet.desktop ~/.config/autostart/auto-meet.desktop
    ```
 
 4. `auto-meet` を起動し、トレイメニューから「ログイン」を選びます。
@@ -66,6 +66,8 @@ D-Busのコードや依存ライブラリを変更したら、ネイティブイ
 ```sh
 sbt nativeImageRunAgent
 ```
+
+`v0.1.0` のようなタグをpushすると、GitHub Actionsがアプリをビルドし、下書きのリリースを作成します。
 
 ## ライセンス
 
