@@ -22,7 +22,7 @@ private[automeet] case class Event(
     attendees: Vector[Person] = Vector.empty
 ) derives Reader:
 
-  /** Returns the meeting to open for this event, if the user attends it on Google Meet.
+  /** Returns the meeting for this event, if it is on Google Meet and the user has not declined it.
     *
     * Its URL selects the user's account, because the browser may be logged in to several.
     */
@@ -31,23 +31,20 @@ private[automeet] case class Event(
       start <- start.dateTime
       end <- end.dateTime
       url <- Event.MeetUrl.findFirstIn(s"$hangoutLink $location $description")
-      user <- attendingUser
+      user <- invitedUser
+      if user.responseStatus != "declined"
     yield Meeting(
       id,
       summary.getOrElse(messages.untitled),
       OffsetDateTime.parse(start).toInstant,
       OffsetDateTime.parse(end).toInstant,
-      s"$url?${Http.formEncode(Map("authuser" -> user.email))}"
+      s"$url?${Http.formEncode(Map("authuser" -> user.email))}",
+      confirmed = user.responseStatus == "accepted" || user.responseStatus == "needsAction" && creator.self
     )
 
-  /** Returns the user as they appear in this event, if they accepted it or created it without answering. */
-  private def attendingUser: Option[Person] =
-    attendees.find(_.self).orElse(Option.when(creator.self)(creator)).filter { user =>
-      user.responseStatus match
-        case "accepted"    => true
-        case "needsAction" => creator.self
-        case _             => false
-    }
+  /** Returns the user as they appear in this event, if they were invited to it or created it. */
+  private def invitedUser: Option[Person] =
+    attendees.find(_.self).orElse(Option.when(creator.self)(creator))
 
 private object Event:
   private val MeetUrl = """https://meet\.google\.com/[a-z]{3}-[a-z]{4}-[a-z]{3}\b""".r

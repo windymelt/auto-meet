@@ -8,7 +8,7 @@ class TrayLabelTest extends munit.FunSuite:
   private def at(time: String): Instant = Instant.parse(s"2027-01-05T$time+09:00")
 
   private def meeting(title: String, start: String, end: String) =
-    Meeting(title, title, at(start), at(end), "https://meet.google.com/abc-defg-hij")
+    Meeting(title, title, at(start), at(end), "https://meet.google.com/abc-defg-hij", confirmed = true)
 
   private def label(now: String, meetings: Meeting*): String = 
     TrayLabel.text(meetings.toVector, at(now), zone, LabelPart.values.toSet)
@@ -39,7 +39,7 @@ class TrayLabelTest extends munit.FunSuite:
   }
 
   test("tomorrow's meetings are not shown") {
-    val tomorrow = Meeting("A", "A", at("10:00:00").plusSeconds(86400), at("11:00:00").plusSeconds(86400), "")
+    val tomorrow = Meeting("A", "A", at("10:00:00").plusSeconds(86400), at("11:00:00").plusSeconds(86400), "", confirmed = true)
     assertEquals(label("23:00:00", tomorrow), "")
   }
 
@@ -48,6 +48,24 @@ class TrayLabelTest extends munit.FunSuite:
     val choices = Seq(Set(LabelPart.Title), Set(LabelPart.Countdown), Set.empty[LabelPart])
     val labels = choices.map(parts => Seq("13:35:00", "15:00:00").map(t => TrayLabel.text(weekly, at(t), zone, parts)))
     assertEquals(labels, Seq(Seq("週次定例", "🟠 週次定例"), Seq("1h25m", "🟠"), Seq("", "")))
+  }
+
+  test("an unconfirmed meeting is marked, whichever parts are shown") {
+    val maybe = Vector(meeting("あ" * 21, "15:00:00", "16:00:00").copy(confirmed = false))
+    val choices = Seq(LabelPart.values.toSet, Set(LabelPart.Title), Set(LabelPart.Countdown), Set.empty[LabelPart])
+    val cut = "あ" * 20 + "…"
+    assertEquals(
+      choices.map(TrayLabel.text(maybe, at("14:35:00"), zone, _)),
+      Seq(s"[?]$cut 25m", s"[?]$cut", "[?] 25m", "")
+    )
+  }
+
+  test("an unconfirmed meeting gives way to the others once it starts, and to one that starts with it") {
+    val maybe = meeting("A", "10:00:00", "11:00:00").copy(confirmed = false)
+    val sameTime = meeting("B", "10:00:00", "10:30:00")
+    val later = meeting("C", "11:30:00", "12:00:00")
+    val times = Seq("09:30:00", "10:00:00", "10:30:00")
+    assertEquals(times.map(label(_, maybe, sameTime, later)), Seq("B 30m", "🟠 B", "C 1h00m"))
   }
 
   test("a title longer than 20 characters is cut") {

@@ -93,7 +93,7 @@ class App(
     val zone = ZoneId.systemDefault()
     val upcoming = Meeting
       .upcomingToday(meetings, now, zone)
-      .map(m => MenuItem.Action(s"${TimeFormat.format(m.start.atZone(zone))}  ${m.title}", onMain(open(m)), m))
+      .map(m => MenuItem.Action(s"${TimeFormat.format(m.start.atZone(zone))}  ${m.mark}${m.title}", onMain(open(m)), m))
     val loginItem = problem.collect { case e: FetchError.LoginRequired =>
       MenuItem.Action(loginLabel(e), onMain(login()))
     }
