@@ -17,7 +17,7 @@ private val BusName = "dev.capslock.automeet"
     case _            => fail(messages.usage, 2)
 
 private def reside()(using messages: Messages): Unit =
-  if !Client().takeName(BusName) then Desktop.notify(messages.alreadyRunning, messages.useTrayIcon)
+  if !Client().acquireName(BusName) then Desktop.notify(messages.alreadyRunning, messages.useTrayIcon)
   else
     GoogleCalendar.load() match
       case Left(problem) =>
