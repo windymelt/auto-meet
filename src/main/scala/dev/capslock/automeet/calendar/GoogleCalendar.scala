@@ -1,4 +1,4 @@
-package automeet.calendar
+package dev.capslock.automeet.calendar
 
 import java.net.URI
 import java.net.http.HttpRequest
@@ -6,7 +6,7 @@ import java.nio.file.Files
 import java.time.Instant
 import scala.util.Try
 import scala.util.control.NonFatal
-import automeet.{CalendarSource, Desktop, FetchError, Meeting}
+import dev.capslock.automeet.{CalendarSource, Desktop, FetchError, Meeting}
 
 /** The primary Google Calendar of the logged-in user. */
 class GoogleCalendar private (oauth: OAuth) extends CalendarSource:

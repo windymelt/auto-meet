@@ -1,8 +1,8 @@
-package automeet.calendar
+package dev.capslock.automeet.calendar
 
 import java.time.OffsetDateTime
 import upickle.default.Reader
-import automeet.Meeting
+import dev.capslock.automeet.Meeting
 
 /** One page of the response of the Calendar API's events.list. */
 private[automeet] case class EventPage(

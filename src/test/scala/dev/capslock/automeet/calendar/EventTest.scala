@@ -1,7 +1,7 @@
-package automeet.calendar
+package dev.capslock.automeet.calendar
 
 import java.time.Instant
-import automeet.Meeting
+import dev.capslock.automeet.Meeting
 
 class EventTest extends munit.FunSuite:
   private val url = "https://meet.google.com/abc-defg-hij"

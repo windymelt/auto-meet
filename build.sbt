@@ -13,7 +13,7 @@ lazy val root = (project in file("."))
       "org.slf4j" % "slf4j-nop" % "2.0.17",
       "org.scalameta" %% "munit" % "1.2.1" % Test
     ),
-    Compile / mainClass := Some("automeet.main"),
+    Compile / mainClass := Some("dev.capslock.automeet.main"),
     nativeImageInstalled := true,
     nativeImageOptions += "--no-fallback",
     // nativeImageRunAgent adds the classes that the run used by reflection to the list that

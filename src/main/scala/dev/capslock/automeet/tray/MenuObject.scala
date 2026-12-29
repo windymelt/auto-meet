@@ -1,4 +1,4 @@
-package automeet.tray
+package dev.capslock.automeet.tray
 
 import java.util.{List as JList, Map as JMap}
 import scala.annotation.meta.field

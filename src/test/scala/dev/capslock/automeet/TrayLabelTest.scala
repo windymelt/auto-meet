@@ -1,4 +1,4 @@
-package automeet
+package dev.capslock.automeet
 
 import java.time.{Instant, ZoneId}
 

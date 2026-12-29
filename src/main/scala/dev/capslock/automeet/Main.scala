@@ -1,7 +1,7 @@
-package automeet
+package dev.capslock.automeet
 
 import java.util.concurrent.CountDownLatch
-import automeet.calendar.GoogleCalendar
+import dev.capslock.automeet.calendar.GoogleCalendar
 
 @main def main(): Unit =
   GoogleCalendar.load() match

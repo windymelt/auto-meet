@@ -1,4 +1,4 @@
-package automeet.tray;
+package dev.capslock.automeet.tray;
 
 import java.util.List;
 import java.util.Map;

@@ -1,7 +1,7 @@
 {
   "reflection": [
     {
-      "type": "automeet.calendar.Event$",
+      "type": "dev.capslock.automeet.calendar.Event$",
       "fields": [
         {
           "name": "derived$Reader$lzy2"
@@ -9,7 +9,7 @@
       ]
     },
     {
-      "type": "automeet.calendar.EventPage$",
+      "type": "dev.capslock.automeet.calendar.EventPage$",
       "fields": [
         {
           "name": "derived$Reader$lzy1"
@@ -17,7 +17,7 @@
       ]
     },
     {
-      "type": "automeet.calendar.EventTime$",
+      "type": "dev.capslock.automeet.calendar.EventTime$",
       "fields": [
         {
           "name": "derived$Reader$lzy3"
@@ -25,7 +25,7 @@
       ]
     },
     {
-      "type": "automeet.calendar.OAuth$TokenError$",
+      "type": "dev.capslock.automeet.calendar.OAuth$TokenError$",
       "fields": [
         {
           "name": "derived$Reader$lzy4"
@@ -33,7 +33,7 @@
       ]
     },
     {
-      "type": "automeet.calendar.OAuth$TokenResponse$",
+      "type": "dev.capslock.automeet.calendar.OAuth$TokenResponse$",
       "fields": [
         {
           "name": "derived$Reader$lzy3"
@@ -41,7 +41,7 @@
       ]
     },
     {
-      "type": "automeet.calendar.OAuthClient$",
+      "type": "dev.capslock.automeet.calendar.OAuthClient$",
       "fields": [
         {
           "name": "derived$Reader$lzy2"
@@ -49,7 +49,7 @@
       ]
     },
     {
-      "type": "automeet.calendar.OAuthClientFile$",
+      "type": "dev.capslock.automeet.calendar.OAuthClientFile$",
       "fields": [
         {
           "name": "derived$Reader$lzy1"
@@ -57,7 +57,7 @@
       ]
     },
     {
-      "type": "automeet.calendar.Person$",
+      "type": "dev.capslock.automeet.calendar.Person$",
       "fields": [
         {
           "name": "derived$Reader$lzy4"
@@ -65,7 +65,7 @@
       ]
     },
     {
-      "type": "automeet.calendar.SecretService$Pair",
+      "type": "dev.capslock.automeet.calendar.SecretService$Pair",
       "methods": [
         {
           "name": "<init>",
@@ -77,7 +77,7 @@
       ]
     },
     {
-      "type": "automeet.calendar.SecretService$Secret",
+      "type": "dev.capslock.automeet.calendar.SecretService$Secret",
       "fields": [
         {
           "name": "contentType"
@@ -105,10 +105,10 @@
       ]
     },
     {
-      "type": "automeet.tray.DBusMenu"
+      "type": "dev.capslock.automeet.tray.DBusMenu"
     },
     {
-      "type": "automeet.tray.DBusMenu$Layout",
+      "type": "dev.capslock.automeet.tray.DBusMenu$Layout",
       "fields": [
         {
           "name": "revision"
@@ -119,13 +119,13 @@
       ]
     },
     {
-      "type": "automeet.tray.DBusMenu$LayoutUpdated"
+      "type": "dev.capslock.automeet.tray.DBusMenu$LayoutUpdated"
     },
     {
-      "type": "automeet.tray.ItemObject"
+      "type": "dev.capslock.automeet.tray.ItemObject"
     },
     {
-      "type": "automeet.tray.MenuItemProperties",
+      "type": "dev.capslock.automeet.tray.MenuItemProperties",
       "fields": [
         {
           "name": "id"
@@ -136,7 +136,7 @@
       ]
     },
     {
-      "type": "automeet.tray.MenuNode",
+      "type": "dev.capslock.automeet.tray.MenuNode",
       "fields": [
         {
           "name": "children"
@@ -150,7 +150,7 @@
       ]
     },
     {
-      "type": "automeet.tray.MenuObject",
+      "type": "dev.capslock.automeet.tray.MenuObject",
       "methods": [
         {
           "name": "AboutToShow",
@@ -192,16 +192,16 @@
       ]
     },
     {
-      "type": "automeet.tray.ReadOnlyProperties"
+      "type": "dev.capslock.automeet.tray.ReadOnlyProperties"
     },
     {
-      "type": "automeet.tray.StatusNotifierItem"
+      "type": "dev.capslock.automeet.tray.StatusNotifierItem"
     },
     {
-      "type": "automeet.tray.StatusNotifierItem$NewIcon"
+      "type": "dev.capslock.automeet.tray.StatusNotifierItem$NewIcon"
     },
     {
-      "type": "automeet.tray.StatusNotifierItem$XAyatanaNewLabel"
+      "type": "dev.capslock.automeet.tray.StatusNotifierItem$XAyatanaNewLabel"
     },
     {
       "type": "byte[]"
@@ -928,28 +928,28 @@
     {
       "type": {
         "proxy": [
-          "automeet.calendar.SecretService$Collection"
+          "dev.capslock.automeet.calendar.SecretService$Collection"
         ]
       }
     },
     {
       "type": {
         "proxy": [
-          "automeet.calendar.SecretService$Item"
+          "dev.capslock.automeet.calendar.SecretService$Item"
         ]
       }
     },
     {
       "type": {
         "proxy": [
-          "automeet.calendar.SecretService$Service"
+          "dev.capslock.automeet.calendar.SecretService$Service"
         ]
       }
     },
     {
       "type": {
         "proxy": [
-          "automeet.tray.StatusNotifierWatcher"
+          "dev.capslock.automeet.tray.StatusNotifierWatcher"
         ]
       }
     },

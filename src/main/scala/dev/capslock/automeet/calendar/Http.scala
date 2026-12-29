@@ -1,4 +1,4 @@
-package automeet.calendar
+package dev.capslock.automeet.calendar
 
 import java.net.URLEncoder
 import java.net.http.{HttpClient, HttpRequest, HttpResponse}

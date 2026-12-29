@@ -1,10 +1,10 @@
-package automeet
+package dev.capslock.automeet
 
 import java.time.{Duration, Instant, ZoneId}
 import java.time.format.DateTimeFormatter
 import java.util.concurrent.{Executors, TimeUnit}
 import scala.util.control.NonFatal
-import automeet.tray.{MenuItem, Tray}
+import dev.capslock.automeet.tray.{MenuItem, Tray}
 
 /** The resident app: opens meetings when they start and shows them in the tray. */
 class App(

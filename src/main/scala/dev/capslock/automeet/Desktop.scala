@@ -1,4 +1,4 @@
-package automeet
+package dev.capslock.automeet
 
 import java.lang.ProcessBuilder.Redirect
 import java.nio.file.Path

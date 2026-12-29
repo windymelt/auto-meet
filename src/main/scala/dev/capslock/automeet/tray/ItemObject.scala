@@ -1,4 +1,4 @@
-package automeet.tray
+package dev.capslock.automeet.tray
 
 import org.freedesktop.dbus.DBusPath
 import org.freedesktop.dbus.annotations.{DBusIgnore, DBusInterfaceName}

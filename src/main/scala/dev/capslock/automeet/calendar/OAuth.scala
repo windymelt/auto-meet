@@ -1,4 +1,4 @@
-package automeet.calendar
+package dev.capslock.automeet.calendar
 
 import java.net.{InetAddress, InetSocketAddress, URI, URLDecoder}
 import java.net.http.{HttpRequest, HttpResponse}
@@ -9,7 +9,7 @@ import java.util.Base64
 import java.util.concurrent.{CompletableFuture, TimeUnit, TimeoutException}
 import com.sun.net.httpserver.HttpServer
 import upickle.default.{Reader, read}
-import automeet.FetchError
+import dev.capslock.automeet.FetchError
 
 /** The JSON file that Google Cloud provides for an OAuth client of the desktop app type. */
 private[calendar] case class OAuthClientFile(installed: OAuthClient) derives Reader

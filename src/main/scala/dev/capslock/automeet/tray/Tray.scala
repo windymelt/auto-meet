@@ -1,4 +1,4 @@
-package automeet.tray
+package dev.capslock.automeet.tray
 
 import org.freedesktop.dbus.connections.impl.DBusConnectionBuilder
 import org.freedesktop.dbus.exceptions.DBusExecutionException

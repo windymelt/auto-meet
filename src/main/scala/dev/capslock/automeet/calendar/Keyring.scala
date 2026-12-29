@@ -1,4 +1,4 @@
-package automeet.calendar
+package dev.capslock.automeet.calendar
 
 import java.nio.charset.StandardCharsets.UTF_8
 import java.util.{List as JList, Map as JMap}
