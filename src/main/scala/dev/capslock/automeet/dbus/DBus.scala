@@ -85,8 +85,40 @@ import lib.*
 case class Call(path: String, interface: String, member: String, args: Vector[Value], isSignal: Boolean)
 
 
-/** A private connection to the session bus. */
-class Connection:
+/** A connection to the session bus for calling methods of other processes. One thread uses it at a time. */
+final class Client:
+  private val connection = Connection()
+
+  /** Calls a method and returns its results, waiting up to 25 seconds for them. Throws if the reply is an error. */
+  def call(dest: String, path: String, interface: String, member: String, args: Value*): Vector[Value] =
+    connection.call(dest, path, interface, member, args*)
+
+  def close(): Unit = connection.close()
+
+
+/** A connection to the session bus that owns `name` and answers what other processes send to it.
+ *
+ *  A thread of its own receives the method calls, and the signals that match `signalRules`. It answers a call with
+ *  what `handle` returns for it, or with an error for None. `handle` gets this service to send from.
+ *  `post` and `signal` return without waiting for that thread.
+ */
+final class Service(name: String, signalRules: Seq[String])(handle: (Service, Call) => Option[Seq[Value]]):
+  private val connection = Connection()
+  connection.requestName(name)
+  signalRules.foreach(connection.addMatch)
+  Thread(() => connection.serve(handle(this, _))).start()
+
+  /** Sends a call without waiting for its reply. */
+  def post(dest: String, path: String, interface: String, member: String, args: Value*): Unit =
+    connection.post(dest, path, interface, member, args*)
+
+  /** Sends a signal to every process that listens. */
+  def signal(path: String, interface: String, member: String, args: Value*): Unit =
+    connection.signal(path, interface, member, args*)
+
+
+/** A private connection to the session bus. `call` must not run while another thread is in `serve`. */
+private class Connection:
   import Connection.*
   dbus_threads_init_default()
 
@@ -102,7 +134,6 @@ class Connection:
   /** Receives the signals that match `rule`. */
   def addMatch(rule: String): Unit = Zone(withError(e => dbus_bus_add_match(c, toCString(rule), e)))
 
-  /** Calls a method and returns its results. Throws if the reply is an error. */
   def call(dest: String, path: String, interface: String, member: String, args: Value*): Vector[Value] =
     Zone:
       val m = dbus_message_new_method_call(toCString(dest), toCString(path), toCString(interface), toCString(member))
@@ -113,11 +144,9 @@ class Connection:
         finally dbus_message_unref(reply)
       finally dbus_message_unref(m)
 
-  /** Sends a call without waiting for its reply. */
   def post(dest: String, path: String, interface: String, member: String, args: Value*): Unit = Zone:
     send(dbus_message_new_method_call(toCString(dest), toCString(path), toCString(interface), toCString(member)), args)
 
-  /** Sends a signal to every process that listens. */
   def signal(path: String, interface: String, member: String, args: Value*): Unit = Zone:
     send(dbus_message_new_signal(toCString(path), toCString(interface), toCString(member)), args)
 
@@ -153,7 +182,7 @@ class Connection:
     dbus_message_unref(m)
 end Connection
 
-object Connection:
+private object Connection:
   /** Memory for a DBusMessageIter, which takes 72 bytes on 64-bit systems. */
   type Iter = CArray[Byte, Nat.Digit2[Nat._9, Nat._6]]
 

@@ -1,6 +1,6 @@
 package dev.capslock.automeet.tray
 
-import dev.capslock.automeet.dbus.{ Call, Connection, Value }
+import dev.capslock.automeet.dbus.{ Call, Service, Value }
 import scala.scalanative.posix.unistd
 import Value.*
 
@@ -26,13 +26,12 @@ class Tray(id: String, title: String):
   private case class State(icon: String, label: String, revision: Int, items: Vector[(Int, MenuItem)])
 
   @volatile private var state = State("", "", 0, Vector.empty)
-  private val connection = Connection()
   private val busName = s"org.kde.StatusNotifierItem-${unistd.getpid()}-1"
-
-  connection.requestName(busName)
   // The host restarts when the screen is unlocked, and may start after this app at login.
-  connection.addMatch(s"type='signal',sender='org.freedesktop.DBus',member='NameOwnerChanged',arg0='$Watcher'")
-  Thread(() => { register(); connection.serve(handle) }).start()
+  private val hostAppears = s"type='signal',sender='org.freedesktop.DBus',member='NameOwnerChanged',arg0='$Watcher'"
+  private val service = Service(busName, Seq(hostAppears))(handle)
+
+  register(service)
 
   /** Shows the themed icon named `icon`, `label` next to it, and `menu`, replacing the previous ones.
    *
@@ -50,12 +49,12 @@ class Tray(id: String, title: String):
         icon = icon,
         label = label,
       )
-    if old.icon != icon then connection.signal(ItemPath, Item, "NewIcon")
-    if old.label != label then connection.signal(ItemPath, Item, "XAyatanaNewLabel", Str(label), Str(label))
-    if menuChanged then connection.signal(MenuPath, Menu, "LayoutUpdated", U32(state.revision), I32(0))
+    if old.icon != icon then service.signal(ItemPath, Item, "NewIcon")
+    if old.label != label then service.signal(ItemPath, Item, "XAyatanaNewLabel", Str(label), Str(label))
+    if menuChanged then service.signal(MenuPath, Menu, "LayoutUpdated", U32(state.revision), I32(0))
 
-  private def register(): Unit =
-    connection.post(Watcher, "/StatusNotifierWatcher", Watcher, "RegisterStatusNotifierItem", Str(busName))
+  private def register(service: Service): Unit =
+    service.post(Watcher, "/StatusNotifierWatcher", Watcher, "RegisterStatusNotifierItem", Str(busName))
 
   private def properties(path: String): Seq[(String, Value)] =
     if path == ItemPath then
@@ -72,11 +71,11 @@ class Tray(id: String, title: String):
       )
     else Seq("Version" -> U32(3), "Status" -> Str("normal"), "TextDirection" -> Str("ltr"))
 
-  private def handle(call: Call): Option[Seq[Value]] =
+  private def handle(service: Service, call: Call): Option[Seq[Value]] =
     val State(_, _, revision, items) = state
     (call.member, call.args) match
       case ("NameOwnerChanged", Vector(_, _, Str(owner))) =>
-        if owner.nonEmpty then register()
+        if owner.nonEmpty then register(service)
         None
       case ("GetAll", _)                 => Some(Seq(Dict(properties(call.path)*)))
       case ("Get", Vector(_, Str(name))) => properties(call.path).collectFirst:

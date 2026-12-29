@@ -1,6 +1,6 @@
 package dev.capslock.automeet.calendar
 
-import dev.capslock.automeet.dbus.{ Connection, Value }
+import dev.capslock.automeet.dbus.{ Client, Value }
 import java.nio.charset.StandardCharsets.UTF_8
 import Value.*
 
@@ -38,8 +38,8 @@ private[automeet] class Keyring(id: String, label: String):
         case Vector(Obj("/"), _) => sys.error("The keyring is locked")
         case _                   => ()
 
-  private def withSession[A](use: (Connection, String) => A): A =
-    val c = Connection()
+  private def withSession[A](use: (Client, String) => A): A =
+    val c = Client()
     try
       c.call(
         Bus,
