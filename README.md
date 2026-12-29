@@ -4,6 +4,8 @@ A GNOME tray app that opens the Google Meet meetings on your calendar in your br
 
 It opens meetings that you accepted or created on your primary Google calendar, using the account of that calendar. The tray menu lists the rest of today's meetings and turns automatic opening on and off.
 
+Next to the icon, the app shows the title of today's next meeting and the time left until it starts. While a meeting is in progress, it shows 🟠 and the title of that meeting instead.
+
 ## Requirements
 
 - GNOME with the AppIndicator and KStatusNotifierItem Support extension

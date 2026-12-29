@@ -51,7 +51,7 @@ class GoogleCalendar private (oauth: OAuth) extends CalendarSource:
 object GoogleCalendar:
   private val EventsUrl = "https://www.googleapis.com/calendar/v3/calendars/primary/events"
   private val Fields =
-    "nextPageToken,items(id,summary,description,location,hangoutLink,start,creator(self,email),attendees(self,email,responseStatus))"
+    "nextPageToken,items(id,summary,description,location,hangoutLink,start,end,creator(self,email),attendees(self,email,responseStatus))"
 
   /** Returns the calendar for the OAuth client in the user's config directory, or why it cannot be used. */
   def load(): Either[String, GoogleCalendar] =

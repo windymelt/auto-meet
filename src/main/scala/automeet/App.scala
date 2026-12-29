@@ -78,9 +78,8 @@ class App(
 
   private def render(now: Instant): Unit =
     val zone = ZoneId.systemDefault()
-    val today = now.atZone(zone).toLocalDate
-    val upcoming = meetings
-      .filter(m => m.start.isAfter(now) && m.start.atZone(zone).toLocalDate == today)
+    val upcoming = Meeting
+      .upcomingToday(meetings, now, zone)
       .map(m => MenuItem.Action(s"${TimeFormat.format(m.start.atZone(zone))}  ${m.title}", onMain(open(m)), m))
     val loginItem = problem.collect { case e: FetchError.LoginRequired =>
       MenuItem.Action(loginLabel(e), onMain(login()))
@@ -88,6 +87,7 @@ class App(
     val separator = Option.when(upcoming.nonEmpty)(MenuItem.Separator)
     tray.show(
       icon = if problem.isEmpty then NormalIcon else WarningIcon,
+      label = TrayLabel.text(meetings, now, zone),
       menu = upcoming ++ separator ++ loginItem ++ Vector(
         MenuItem.Check("自動で開く", autoOpen, onMain { autoOpen = !autoOpen }),
         MenuItem.Action("終了", () => sys.exit(0))

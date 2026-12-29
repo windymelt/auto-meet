@@ -23,15 +23,26 @@ private[tray] object StatusNotifierItem:
 
   class NewIcon(path: String) extends DBusSignal(path)
 
+  /** Tells the host the new label. `guide` is a text as wide as the label may become. */
+  class XAyatanaNewLabel(path: String, label: String, guide: String) extends DBusSignal(path, label, guide)
+
 /** The D-Bus object that describes the tray icon to the host. */
 private[tray] class ItemObject(id: String, title: String) extends StatusNotifierItem, ReadOnlyProperties:
   @volatile private var icon = ""
+  @volatile private var label = ""
 
   /** Sets the icon and returns whether it changed. */
   @DBusIgnore
   def replaceIcon(name: String): Boolean =
     val changed = icon != name
     icon = name
+    changed
+
+  /** Sets the label and returns whether it changed. */
+  @DBusIgnore
+  def replaceLabel(text: String): Boolean =
+    val changed = label != text
+    label = text
     changed
 
   def getObjectPath(): String = StatusNotifierItem.Path
@@ -43,6 +54,8 @@ private[tray] class ItemObject(id: String, title: String) extends StatusNotifier
     "Title" -> Variant(title),
     "Status" -> Variant("Active"),
     "IconName" -> Variant(icon),
+    "XAyatanaLabel" -> Variant(label),
+    "XAyatanaLabelGuide" -> Variant(label),
     "ItemIsMenu" -> Variant(true),
     "Menu" -> Variant(DBusPath(StatusNotifierItem.MenuPath))
   )

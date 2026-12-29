@@ -201,6 +201,9 @@
       "type": "automeet.tray.StatusNotifierItem$NewIcon"
     },
     {
+      "type": "automeet.tray.StatusNotifierItem$XAyatanaNewLabel"
+    },
+    {
       "type": "byte[]"
     },
     {

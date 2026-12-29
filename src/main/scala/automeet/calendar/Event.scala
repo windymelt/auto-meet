@@ -13,6 +13,7 @@ private[automeet] case class EventPage(
 private[automeet] case class Event(
     id: String,
     start: EventTime,
+    end: EventTime,
     summary: String = "(タイトルなし)",
     description: String = "",
     location: String = "",
@@ -28,12 +29,14 @@ private[automeet] case class Event(
   def toMeeting: Option[Meeting] =
     for
       start <- start.dateTime
+      end <- end.dateTime
       url <- Event.MeetUrl.findFirstIn(s"$hangoutLink $location $description")
       user <- attendingUser
     yield Meeting(
       id,
       summary,
       OffsetDateTime.parse(start).toInstant,
+      OffsetDateTime.parse(end).toInstant,
       s"$url?${Http.formEncode(Map("authuser" -> user.email))}"
     )
 
@@ -49,7 +52,7 @@ private[automeet] case class Event(
 private object Event:
   private val MeetUrl = """https://meet\.google\.com/[a-z]{3}-[a-z]{4}-[a-z]{3}\b""".r
 
-/** The start of an event. All-day events have no `dateTime`. */
+/** The start or end of an event. All-day events have no `dateTime`. */
 private[automeet] case class EventTime(dateTime: Option[String] = None) derives Reader
 
 private[automeet] case class Person(

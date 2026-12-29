@@ -6,7 +6,7 @@ import automeet.Meeting
 class EventTest extends munit.FunSuite:
   private val url = "https://meet.google.com/abc-defg-hij"
   private val urlForMe = s"$url?authuser=me%2Bwork%40example.com"
-  private val time = """"start":{"dateTime":"2027-01-05T10:00:00+09:00"}"""
+  private val time = """"start":{"dateTime":"2027-01-05T10:00:00+09:00"},"end":{"dateTime":"2027-01-05T10:30:00+09:00"}"""
   private val link = s""""hangoutLink":"$url""""
 
   private def meetings(event: String): Vector[Meeting] =
@@ -15,7 +15,8 @@ class EventTest extends munit.FunSuite:
   private def response(status: String) = s""""attendees":[{"self":true,"email":"me+work@example.com","responseStatus":"$status"}]"""
 
   test("an accepted invitation becomes a meeting") {
-    val expected = Meeting("e1", "定例", Instant.parse("2027-01-05T01:00:00Z"), urlForMe)
+    val expected =
+      Meeting("e1", "定例", Instant.parse("2027-01-05T01:00:00Z"), Instant.parse("2027-01-05T01:30:00Z"), urlForMe)
     assertEquals(meetings(s"$time,$link,${response("accepted")}"), Vector(expected))
   }
 
@@ -38,6 +39,6 @@ class EventTest extends munit.FunSuite:
   }
 
   test("all-day events and events without a Meet URL are ignored") {
-    assertEquals(meetings(s""""start":{"date":"2027-01-05"},$link,${response("accepted")}"""), Vector.empty)
+    assertEquals(meetings(s""""start":{"date":"2027-01-05"},"end":{"date":"2027-01-06"},$link,${response("accepted")}"""), Vector.empty)
     assertEquals(meetings(s"""$time,"location":"https://example.com/",${response("accepted")}"""), Vector.empty)
   }

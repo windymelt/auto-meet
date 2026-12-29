@@ -33,10 +33,15 @@ class Tray(id: String, title: String):
   )
   register()
 
-  /** Shows the themed icon named `icon` and `menu`, replacing the previous ones. */
-  def show(icon: String, menu: Seq[MenuItem]): Unit =
+  /** Shows the themed icon named `icon`, `label` next to it, and `menu`, replacing the previous ones.
+    *
+    * An empty `label` shows the icon alone.
+    */
+  def show(icon: String, label: String, menu: Seq[MenuItem]): Unit =
     if item.replaceIcon(icon) then
       connection.sendMessage(StatusNotifierItem.NewIcon(StatusNotifierItem.Path))
+    if item.replaceLabel(label) then
+      connection.sendMessage(StatusNotifierItem.XAyatanaNewLabel(StatusNotifierItem.Path, label, label))
     this.menu.replaceItems(menu).foreach { revision =>
       connection.sendMessage(DBusMenu.LayoutUpdated(StatusNotifierItem.MenuPath, revision, 0))
     }
