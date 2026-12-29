@@ -1,30 +1,31 @@
 package dev.capslock.automeet.calendar
 
-import java.net.URI
+import dev.capslock.automeet.{ CalendarSource, Desktop, FetchError, Meeting, Messages }
 import java.net.http.HttpRequest
+import java.net.URI
 import java.nio.file.Files
 import java.time.Instant
-import scala.util.Try
 import scala.util.control.NonFatal
-import dev.capslock.automeet.{CalendarSource, Desktop, FetchError, Meeting, Messages}
+import scala.util.Try
+
 
 /** The primary Google Calendar of the logged-in user. */
 class GoogleCalendar private (oauth: OAuth)(using Messages) extends CalendarSource:
 
   def fetch(from: Instant, until: Instant): Either[FetchError, Vector[Meeting]] =
     try
-      oauth.accessToken().map { token =>
-        Iterator
-          .unfold(Option("")) { next =>
-            next.map { pageToken =>
-              val page = fetchPage(token, from, until, pageToken)
-              (page.items, page.nextPageToken)
-            }
-          }
-          .flatten
-          .flatMap(_.toMeeting)
-          .toVector
-      }
+      oauth
+        .accessToken()
+        .map { token =>
+          Iterator
+            .unfold(Option("")): next =>
+              next.map: pageToken =>
+                val page = fetchPage(token, from, until, pageToken)
+                (page.items, page.nextPageToken)
+            .flatten
+            .flatMap(_.toMeeting)
+            .toVector
+        }
     catch case NonFatal(e) => Left(FetchError.Unavailable(e.toString))
 
   def login(openUrl: String => Unit): Either[String, Unit] =
@@ -38,7 +39,7 @@ class GoogleCalendar private (oauth: OAuth)(using Messages) extends CalendarSour
       "timeMin" -> from.toString,
       "timeMax" -> until.toString,
       "maxAttendees" -> "1",
-      "fields" -> GoogleCalendar.Fields
+      "fields" -> GoogleCalendar.Fields,
     ) ++ Option.when(pageToken.nonEmpty)("pageToken" -> pageToken)
     val request = HttpRequest
       .newBuilder(URI.create(s"${GoogleCalendar.EventsUrl}?${Http.formEncode(query)}"))
@@ -47,9 +48,11 @@ class GoogleCalendar private (oauth: OAuth)(using Messages) extends CalendarSour
     if response.statusCode == 401 then oauth.forgetAccessToken()
     if response.statusCode != 200 then sys.error(s"HTTP ${response.statusCode}: ${response.body}")
     upickle.default.read[EventPage](response.body)
+end GoogleCalendar
 
 object GoogleCalendar:
   private val EventsUrl = "https://www.googleapis.com/calendar/v3/calendars/primary/events"
+
   private val Fields =
     "nextPageToken,items(id,summary,description,location,hangoutLink,start,end,creator(self,email),attendees(self,email,responseStatus))"
 

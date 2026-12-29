@@ -1,19 +1,23 @@
 package dev.capslock.automeet.calendar
 
-import java.net.{InetAddress, InetSocketAddress, URI, URLDecoder}
-import java.net.http.{HttpRequest, HttpResponse}
-import java.nio.charset.StandardCharsets.UTF_8
-import java.security.{MessageDigest, SecureRandom}
-import java.time.Instant
-import java.util.Base64
-import java.util.concurrent.{CompletableFuture, TimeUnit, TimeoutException}
 import com.sun.net.httpserver.HttpServer
-import upickle.default.{Reader, read}
-import dev.capslock.automeet.{FetchError, Messages}
+import dev.capslock.automeet.{ FetchError, Messages }
+import java.net.http.{ HttpRequest, HttpResponse }
+import java.net.{ InetAddress, InetSocketAddress, URI, URLDecoder }
+import java.nio.charset.StandardCharsets.UTF_8
+import java.security.{ MessageDigest, SecureRandom }
+import java.time.Instant
+import java.util.concurrent.{ CompletableFuture, TimeUnit, TimeoutException }
+import java.util.Base64
+import upickle.default.{ Reader, read }
+
 
 /** The JSON file that Google Cloud provides for an OAuth client of the desktop app type. */
 private[calendar] case class OAuthClientFile(installed: OAuthClient) derives Reader
+
+
 private[calendar] case class OAuthClient(client_id: String, client_secret: String) derives Reader
+
 
 /** The user's Google login. The refresh token is kept in `keyring`. */
 private[calendar] class OAuth(client: OAuthClient, keyring: Keyring)(using messages: Messages):
@@ -25,9 +29,13 @@ private[calendar] class OAuth(client: OAuthClient, keyring: Keyring)(using messa
   def accessToken(): Either[FetchError, String] =
     cached.collect { case (token, expiry) if Instant.now().plusSeconds(60).isBefore(expiry) => token } match
       case Some(token) => Right(token)
-      case None =>
+      case None        =>
         keyring.load() match
-          case None               => Left(FetchError.LoginRequired(hasLoggedInBefore = false))
+          case None => Left(
+            FetchError.LoginRequired(
+              hasLoggedInBefore = false
+            )
+          )
           case Some(refreshToken) => refresh(refreshToken)
 
   def forgetAccessToken(): Unit = cached = None
@@ -66,19 +74,20 @@ private[calendar] class OAuth(client: OAuthClient, keyring: Keyring)(using messa
         case Some(code) => exchangeCode(code, verifier, redirectUri)
     catch case _: TimeoutException => Left(messages.loginTimedOut(LoginTimeoutMinutes))
     finally server.stop(1)
+  end login
 
   private def exchangeCode(code: String, verifier: String, redirectUri: String): Either[String, Unit] =
     val response = requestToken(
       "grant_type" -> "authorization_code",
       "code" -> code,
       "code_verifier" -> verifier,
-      "redirect_uri" -> redirectUri
+      "redirect_uri" -> redirectUri,
     )
     if response.statusCode != 200 then Left(s"HTTP ${response.statusCode}: ${response.body}")
     else
       val token = read[TokenResponse](response.body)
       token.refresh_token match
-        case None => Left(messages.noRefreshToken)
+        case None               => Left(messages.noRefreshToken)
         case Some(refreshToken) =>
           keyring.save(refreshToken)
           remember(token)
@@ -89,7 +98,11 @@ private[calendar] class OAuth(client: OAuthClient, keyring: Keyring)(using messa
     response.statusCode match
       case 200 => Right(remember(read[TokenResponse](response.body)))
       case 400 if read[TokenError](response.body).error == "invalid_grant" =>
-        Left(FetchError.LoginRequired(hasLoggedInBefore = true))
+        Left(
+          FetchError.LoginRequired(
+            hasLoggedInBefore = true
+          )
+        )
       case status => Left(FetchError.Unavailable(s"HTTP $status: ${response.body}"))
 
   private def remember(token: TokenResponse): String =
@@ -104,6 +117,7 @@ private[calendar] class OAuth(client: OAuthClient, keyring: Keyring)(using messa
         .header("Content-Type", "application/x-www-form-urlencoded")
         .POST(HttpRequest.BodyPublishers.ofString(Http.formEncode(form)))
     )
+end OAuth
 
 private[calendar] object OAuth:
   private val AuthUrl = "https://accounts.google.com/o/oauth2/v2/auth"
@@ -113,6 +127,7 @@ private[calendar] object OAuth:
 
   private case class TokenResponse(access_token: String, expires_in: Long, refresh_token: Option[String] = None)
       derives Reader
+
   private case class TokenError(error: String) derives Reader
 
   private def randomString(): String =
@@ -123,4 +138,10 @@ private[calendar] object OAuth:
   private def base64(bytes: Array[Byte]): String = Base64.getUrlEncoder.withoutPadding.encodeToString(bytes)
 
   private def parseQuery(query: String): Map[String, String] =
-    query.split('&').map(_.split("=", 2)).collect { case Array(k, v) => k -> URLDecoder.decode(v, UTF_8) }.toMap
+    query
+      .split('&')
+      .map(_.split("=", 2))
+      .collect:
+        case Array(k, v) => k -> URLDecoder.decode(v, UTF_8)
+      .toMap
+end OAuth

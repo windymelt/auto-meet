@@ -1,8 +1,8 @@
 package dev.capslock.automeet
 
-import java.util.Locale
-import java.util.concurrent.CountDownLatch
 import dev.capslock.automeet.calendar.GoogleCalendar
+import java.util.concurrent.CountDownLatch
+import java.util.Locale
 
 @main def main(): Unit =
   given messages: Messages = Messages.of(Locale.getDefault)

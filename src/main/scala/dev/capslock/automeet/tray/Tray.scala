@@ -4,6 +4,7 @@ import org.freedesktop.dbus.connections.impl.DBusConnectionBuilder
 import org.freedesktop.dbus.exceptions.DBusExecutionException
 import org.freedesktop.dbus.interfaces.DBus
 
+
 enum MenuItem:
   case Separator
 
@@ -11,10 +12,12 @@ enum MenuItem:
   case Action(label: String, onClick: () => Unit, key: Any = ())
   case Check(label: String, checked: Boolean, onClick: () => Unit)
 
-  private[tray] def appearance: Any = this match
-    case Separator                => Separator
-    case Action(label, _, key)    => (label, key)
-    case Check(label, checked, _) => (label, checked)
+  private[tray] def appearance: Any =
+    this match
+      case Separator                => Separator
+      case Action(label, _, key)    => (label, key)
+      case Check(label, checked, _) => (label, checked)
+
 
 /** An icon with a menu in the desktop's tray. It stays there until the process exits. */
 class Tray(id: String, title: String):
@@ -32,22 +35,20 @@ class Tray(id: String, title: String):
   // The host restarts when the screen is unlocked, and may start after this app at login.
   connection.addSigHandler(
     classOf[DBus.NameOwnerChanged],
-    signal => if signal.name == StatusNotifierWatcher.BusName && signal.newOwner.nonEmpty then register()
+    signal => if signal.name == StatusNotifierWatcher.BusName && signal.newOwner.nonEmpty then register(),
   )
   register()
 
   /** Shows the themed icon named `icon`, `label` next to it, and `menu`, replacing the previous ones.
-    *
-    * An empty `label` shows the icon alone.
-    */
+   *
+   *  An empty `label` shows the icon alone.
+   */
   def show(icon: String, label: String, menu: Seq[MenuItem]): Unit =
-    if item.replaceIcon(icon) then
-      connection.sendMessage(StatusNotifierItem.NewIcon(StatusNotifierItem.Path))
+    if item.replaceIcon(icon) then connection.sendMessage(StatusNotifierItem.NewIcon(StatusNotifierItem.Path))
     if item.replaceLabel(label) then
       connection.sendMessage(StatusNotifierItem.XAyatanaNewLabel(StatusNotifierItem.Path, label, label))
-    this.menu.replaceItems(menu).foreach { revision =>
+    this.menu.replaceItems(menu).foreach: revision =>
       connection.sendMessage(DBusMenu.LayoutUpdated(StatusNotifierItem.MenuPath, revision, 0))
-    }
 
   private def register(): Unit =
     // Without a host there is nothing to register to; the signal handler registers when one appears.
@@ -56,3 +57,4 @@ class Tray(id: String, title: String):
         .getRemoteObject(StatusNotifierWatcher.BusName, StatusNotifierWatcher.Path, classOf[StatusNotifierWatcher])
         .RegisterStatusNotifierItem(busName)
     catch case e: DBusExecutionException => Console.err.println(s"No tray host: $e")
+end Tray

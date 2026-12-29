@@ -1,10 +1,11 @@
 package dev.capslock.automeet.tray
 
-import org.freedesktop.dbus.DBusPath
-import org.freedesktop.dbus.annotations.{DBusIgnore, DBusInterfaceName}
+import org.freedesktop.dbus.annotations.{ DBusIgnore, DBusInterfaceName }
 import org.freedesktop.dbus.interfaces.DBusInterface
 import org.freedesktop.dbus.messages.DBusSignal
 import org.freedesktop.dbus.types.Variant
+import org.freedesktop.dbus.DBusPath
+
 
 @DBusInterfaceName("org.kde.StatusNotifierWatcher")
 private[tray] trait StatusNotifierWatcher extends DBusInterface:
@@ -13,6 +14,7 @@ private[tray] trait StatusNotifierWatcher extends DBusInterface:
 private[tray] object StatusNotifierWatcher:
   val BusName = "org.kde.StatusNotifierWatcher"
   val Path = "/StatusNotifierWatcher"
+
 
 @DBusInterfaceName("org.kde.StatusNotifierItem")
 private[tray] trait StatusNotifierItem extends DBusInterface
@@ -25,6 +27,7 @@ private[tray] object StatusNotifierItem:
 
   /** Tells the host the new label. `guide` is a text as wide as the label may become. */
   class XAyatanaNewLabel(path: String, label: String, guide: String) extends DBusSignal(path, label, guide)
+
 
 /** The D-Bus object that describes the tray icon to the host. */
 private[tray] class ItemObject(id: String, title: String) extends StatusNotifierItem, ReadOnlyProperties:
@@ -57,5 +60,6 @@ private[tray] class ItemObject(id: String, title: String) extends StatusNotifier
     "XAyatanaLabel" -> Variant(label),
     "XAyatanaLabelGuide" -> Variant(label),
     "ItemIsMenu" -> Variant(true),
-    "Menu" -> Variant(DBusPath(StatusNotifierItem.MenuPath))
+    "Menu" -> Variant(DBusPath(StatusNotifierItem.MenuPath)),
   )
+end ItemObject

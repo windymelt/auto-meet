@@ -2,6 +2,7 @@ package dev.capslock.automeet
 
 import java.util.Locale
 
+
 /** The texts that the app shows to the user, in one language. */
 trait Messages:
   def openAutomatically: String
@@ -30,6 +31,7 @@ trait Messages:
   def googleAnswered(error: String): String
   def loginTimedOut(minutes: Long): String
   def noRefreshToken: String
+end Messages
 
 object Messages:
   /** Returns the texts in the language of `locale`, or in English if there is no translation. */
@@ -77,3 +79,4 @@ object Messages:
     def googleAnswered(error: String) = s"Googleの応答: $error"
     def loginTimedOut(minutes: Long) = s"${minutes}分以内にログインが完了しませんでした。"
     def noRefreshToken = "Googleからリフレッシュトークンが返りませんでした。"
+end Messages

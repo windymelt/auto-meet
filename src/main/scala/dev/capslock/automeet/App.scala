@@ -1,18 +1,16 @@
 package dev.capslock.automeet
 
-import java.time.{Duration, Instant, ZoneId}
+import dev.capslock.automeet.tray.{ MenuItem, Tray }
 import java.time.format.DateTimeFormatter
-import java.util.concurrent.{Executors, TimeUnit}
+import java.time.{ Duration, Instant, ZoneId }
+import java.util.concurrent.{ Executors, TimeUnit }
 import scala.util.control.NonFatal
-import dev.capslock.automeet.tray.{MenuItem, Tray}
+
 
 /** The resident app: opens meetings when they start and shows them in the tray. */
-class App(
-    calendar: CalendarSource,
-    settings: SettingsFile,
-    openUrl: String => Unit,
-    notify: (String, String) => Unit
-)(using messages: Messages):
+class App(calendar: CalendarSource, settings: SettingsFile, openUrl: String => Unit, notify: (String, String) => Unit)(
+    using messages: Messages
+):
   import App.*
 
   // Every field below is read and written only on `mainThread`. Blocking calls to the calendar
@@ -40,6 +38,8 @@ class App(
       case Right(parts) => labelParts = parts
       case Left(reason) => notify(messages.cannotReadSettings, reason)
 
+  private def toggleAutoOpen(): Unit = autoOpen = !autoOpen
+
   private def toggle(part: LabelPart): Unit =
     val shown = !labelParts(part)
     labelParts = if shown then labelParts + part else labelParts - part
@@ -57,14 +57,13 @@ class App(
     if !fetching && !waitingForLogin then
       fetching = true
       nextFetch = now.plus(FetchInterval)
-      inBackground(calendar.fetch(now.minus(Meeting.OpenWindow), now.plus(Lookahead))) { result =>
+      inBackground(calendar.fetch(now.minus(Meeting.OpenWindow), now.plus(Lookahead))): result =>
         fetching = false
         result match
           case Right(fetched) =>
             meetings = fetched
             problem = None
           case Left(error) => report(error)
-      }
 
   private def report(error: FetchError): Unit =
     problem = Some(error)
@@ -76,14 +75,13 @@ class App(
   private def login(): Unit =
     if !loggingIn then
       loggingIn = true
-      inBackground(calendar.login(openUrl)) { result =>
+      inBackground(calendar.login(openUrl)): result =>
         loggingIn = false
         result match
           case Right(()) =>
             problem = None
             nextFetch = Instant.MIN
           case Left(reason) => notify(messages.cannotLogIn, reason)
-      }
 
   private def open(meeting: Meeting): Unit =
     handled += keyOf(meeting)
@@ -102,25 +100,26 @@ class App(
       icon = if problem.isEmpty then NormalIcon else WarningIcon,
       label = TrayLabel.text(meetings, now, zone, labelParts),
       menu = upcoming ++ separator ++ loginItem ++ Vector(
-        MenuItem.Check(messages.openAutomatically, autoOpen, onMain { autoOpen = !autoOpen }),
+        MenuItem.Check(messages.openAutomatically, autoOpen, onMain(toggleAutoOpen())),
         MenuItem.Check(messages.showTitle, labelParts(LabelPart.Title), onMain(toggle(LabelPart.Title))),
         MenuItem.Check(messages.showCountdown, labelParts(LabelPart.Countdown), onMain(toggle(LabelPart.Countdown))),
-        MenuItem.Action(messages.quit, () => sys.exit(0))
-      )
+        MenuItem.Action(messages.quit, () => sys.exit(0)),
+      ),
     )
 
-  private def loginLabel(error: FetchError): String = error match
-    case FetchError.LoginRequired(false) => messages.logIn
-    case _                               => messages.logInAgain
+  private def loginLabel(error: FetchError): String =
+    error match
+      case FetchError.LoginRequired(false) => messages.logIn
+      case _                               => messages.logInAgain
 
   private def onMain(action: => Unit): () => Unit =
     () => mainThread.execute(() => guarded { action; render(Instant.now()) })
 
   private def inBackground[A](work: => A)(andThen: A => Unit): Unit =
-    Thread.startVirtualThread { () =>
+    Thread.startVirtualThread: () =>
       val result = work
       onMain(andThen(result))()
-    }
+end App
 
 object App:
   private val FetchInterval = Duration.ofMinutes(1)
