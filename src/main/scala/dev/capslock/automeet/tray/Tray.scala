@@ -77,6 +77,7 @@ class Tray(id: String, title: String):
       case ("NameOwnerChanged", Vector(_, _, Str(owner))) =>
         if owner.nonEmpty then register(service)
         None
+      case ("Introspect", _)             => Introspection.get(call.path).map(xml => Seq(Str(xml)))
       case ("GetAll", _)                 => Some(Seq(Dict(properties(call.path)*)))
       case ("Get", Vector(_, Str(name))) => properties(call.path).collectFirst:
         case (`name`, v) => Seq(Var(v))
@@ -118,6 +119,65 @@ object Tray:
   val ItemPath = "/StatusNotifierItem"
   val MenuPath = "/MenuBar"
   val Root = Dict("children-display" -> Str("submenu"))
+
+  /** What the tray icon and its menu answer when a host asks them to describe themselves, by object path.
+   *
+   *  A host reads from this whether a click can activate the app. GNOME's host shows the menu at once for an icon
+   *  that has no Activate method, and waits for a possible second click when it cannot tell.
+   */
+  val Introspection: Map[String, String] =
+    val properties =
+      """<interface name="org.freedesktop.DBus.Properties">
+        |  <method name="Get">
+        |   <arg type="s" direction="in"/><arg type="s" direction="in"/><arg type="v" direction="out"/>
+        |  </method>
+        |  <method name="GetAll"><arg type="s" direction="in"/><arg type="a{sv}" direction="out"/></method>
+        | </interface>
+        | <interface name="org.freedesktop.DBus.Introspectable">
+        |  <method name="Introspect"><arg type="s" direction="out"/></method>
+        | </interface>""".stripMargin
+    Map(
+      ItemPath ->
+        s"""<node>
+           | <interface name="$Item">
+           |  <property name="Category" type="s" access="read"/>
+           |  <property name="Id" type="s" access="read"/>
+           |  <property name="Title" type="s" access="read"/>
+           |  <property name="Status" type="s" access="read"/>
+           |  <property name="IconName" type="s" access="read"/>
+           |  <property name="XAyatanaLabel" type="s" access="read"/>
+           |  <property name="XAyatanaLabelGuide" type="s" access="read"/>
+           |  <property name="ItemIsMenu" type="b" access="read"/>
+           |  <property name="Menu" type="o" access="read"/>
+           |  <signal name="NewIcon"/>
+           |  <signal name="XAyatanaNewLabel"><arg type="s"/><arg type="s"/></signal>
+           | </interface>
+           | $properties
+           |</node>""".stripMargin,
+      MenuPath ->
+        s"""<node>
+           | <interface name="$Menu">
+           |  <property name="Version" type="u" access="read"/>
+           |  <property name="Status" type="s" access="read"/>
+           |  <property name="TextDirection" type="s" access="read"/>
+           |  <method name="GetLayout">
+           |   <arg type="i" direction="in"/><arg type="i" direction="in"/><arg type="as" direction="in"/>
+           |   <arg type="u" direction="out"/><arg type="(ia{sv}av)" direction="out"/>
+           |  </method>
+           |  <method name="GetGroupProperties">
+           |   <arg type="ai" direction="in"/><arg type="as" direction="in"/><arg type="a(ia{sv})" direction="out"/>
+           |  </method>
+           |  <method name="Event">
+           |   <arg type="i" direction="in"/><arg type="s" direction="in"/><arg type="v" direction="in"/>
+           |   <arg type="u" direction="in"/>
+           |  </method>
+           |  <method name="AboutToShow"><arg type="i" direction="in"/><arg type="b" direction="out"/></method>
+           |  <signal name="LayoutUpdated"><arg type="u"/><arg type="i"/></signal>
+           | </interface>
+           | $properties
+           |</node>""".stripMargin,
+    )
+  end Introspection
 
   /** Returns a menu item and its children, as com.canonical.dbusmenu represents them. */
   def node(id: Int, properties: Value, children: Seq[Value]): Value =
