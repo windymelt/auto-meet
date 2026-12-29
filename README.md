@@ -15,20 +15,18 @@ A GNOME tray app that opens your Google Meet meetings in the browser when they s
 ## Requirements
 
 - GNOME with the [AppIndicator and KStatusNotifierItem Support](https://extensions.gnome.org/extension/615/appindicator-support/) extension
-- sbt and GraalVM 25, with `JAVA_HOME` set to GraalVM
+- glibc 2.34 or later, and an x86-64 CPU with AVX2
 
 ## Setup
 
 1. In the Google Cloud console, [enable the Google Calendar API](https://console.cloud.google.com/flows/enableapi?apiid=calendar-json.googleapis.com).
 2. [Create an OAuth client](https://console.cloud.google.com/auth/clients) of the type "Desktop app", and save its JSON as `~/.config/auto-meet/client.json`. If the app's audience is External, also add yourself as a [test user](https://console.cloud.google.com/auth/audience).
-3. Build and install the app, and make it start at login:
+3. Download the app, and make it start at login:
 
    ```sh
-   git clone https://github.com/windymelt/auto-meet.git
-   cd auto-meet
-   sbt nativeImage
-   install -Dm755 target/out/jvm/scala-*/auto-meet/native-image/auto-meet ~/.local/bin/auto-meet
-   install -Dm644 auto-meet.desktop ~/.config/autostart/auto-meet.desktop
+   curl -fL --create-dirs -o ~/.local/bin/auto-meet https://github.com/windymelt/auto-meet/releases/latest/download/auto-meet
+   chmod +x ~/.local/bin/auto-meet
+   curl -fL --create-dirs -o ~/.config/autostart/auto-meet.desktop https://raw.githubusercontent.com/windymelt/auto-meet/main/auto-meet.desktop
    ```
 
 4. Run `auto-meet`, and choose Log in from the tray menu.
@@ -48,10 +46,19 @@ showCountdown = true
 
 ## Development
 
+You need sbt and GraalVM 25, with `JAVA_HOME` set to GraalVM.
+
 Run the tests:
 
 ```sh
 sbt test
+```
+
+Build the app and install it:
+
+```sh
+sbt nativeImage
+install -Dm755 target/out/jvm/scala-*/auto-meet/native-image/auto-meet ~/.local/bin/auto-meet
 ```
 
 After changing the D-Bus code or a dependency, update the native image's class list. This starts the app; use the changed features, then choose Quit from the tray menu:

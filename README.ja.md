@@ -15,20 +15,18 @@ Google Meetの会議を、開始時刻にブラウザで開くGNOME用のトレ�
 ## 必要なもの
 
 - GNOMEと、拡張機能[AppIndicator and KStatusNotifierItem Support](https://extensions.gnome.org/extension/615/appindicator-support/)
-- sbtとGraalVM 25（`JAVA_HOME` にGraalVMを指定します）
+- glibc 2.34以降と、AVX2に対応したx86-64のCPU
 
 ## 導入
 
 1. Google Cloudコンソールで、[Google Calendar APIを有効にします](https://console.cloud.google.com/flows/enableapi?apiid=calendar-json.googleapis.com)。
 2. 種類が「デスクトップ アプリ」の[OAuthクライアントを作成](https://console.cloud.google.com/auth/clients)し、JSONを `~/.config/auto-meet/client.json` に保存します。アプリの対象が「外部」の場合は、自分を[テストユーザー](https://console.cloud.google.com/auth/audience)に追加します。
-3. アプリをビルドして導入し、ログイン時に自動で起動するようにします。
+3. アプリをダウンロードし、ログイン時に自動で起動するようにします。
 
    ```sh
-   git clone https://github.com/windymelt/auto-meet.git
-   cd auto-meet
-   sbt nativeImage
-   install -Dm755 target/out/jvm/scala-*/auto-meet/native-image/auto-meet ~/.local/bin/auto-meet
-   install -Dm644 auto-meet.desktop ~/.config/autostart/auto-meet.desktop
+   curl -fL --create-dirs -o ~/.local/bin/auto-meet https://github.com/windymelt/auto-meet/releases/latest/download/auto-meet
+   chmod +x ~/.local/bin/auto-meet
+   curl -fL --create-dirs -o ~/.config/autostart/auto-meet.desktop https://raw.githubusercontent.com/windymelt/auto-meet/main/auto-meet.desktop
    ```
 
 4. `auto-meet` を起動し、トレイメニューから「ログイン」を選びます。
@@ -48,10 +46,19 @@ showCountdown = true
 
 ## 開発
 
+sbtとGraalVM 25が必要です。`JAVA_HOME` にGraalVMを指定します。
+
 テストを実行します。
 
 ```sh
 sbt test
+```
+
+アプリをビルドして導入します。
+
+```sh
+sbt nativeImage
+install -Dm755 target/out/jvm/scala-*/auto-meet/native-image/auto-meet ~/.local/bin/auto-meet
 ```
 
 D-Busのコードや依存ライブラリを変更したら、ネイティブイメージ用のクラス一覧を更新します。次のコマンドでアプリが起動するので、変更した機能を使ってから、トレイメニューの「終了」を選びます。
