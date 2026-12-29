@@ -52,7 +52,7 @@ showCountdown = true
 
 sbt、JDK、Clangと、libdbus、libcurl、OpenSSL、libidn2、zlibの開発用パッケージが必要です。
 
-テストを実行します。
+テストを実行します。`dbus-daemon` と `busctl` も必要です。
 
 ```sh
 sbt test

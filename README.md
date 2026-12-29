@@ -52,7 +52,7 @@ showCountdown = true
 
 You need sbt, a JDK, Clang, and the development packages of libdbus, libcurl, OpenSSL, libidn2 and zlib.
 
-Run the tests:
+Run the tests, which also need `dbus-daemon` and `busctl`:
 
 ```sh
 sbt test
