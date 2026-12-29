@@ -27,6 +27,17 @@ Next to the icon, the app shows the title of today's next meeting and the time l
 
 The login is kept in the desktop's keyring and only allows reading calendar events.
 
+## Settings
+
+会議名を表示 and 残り時間を表示 in the tray menu turn the title and the time left on and off. The choices are saved in `~/.config/auto-meet/auto-meet.conf`, a [HOCON](https://github.com/lightbend/config/blob/main/HOCON.md) file that you can also edit yourself; edits apply when the app starts.
+
+```hocon
+showTitle = true
+showCountdown = true
+```
+
+If `XDG_CONFIG_HOME` is set, the app looks for its `auto-meet` directory there instead of in `~/.config`.
+
 ## Development
 
 ```sh

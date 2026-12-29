@@ -9,6 +9,7 @@ import automeet.tray.{MenuItem, Tray}
 /** The resident app: opens meetings when they start and shows them in the tray. */
 class App(
     calendar: CalendarSource,
+    settings: SettingsFile,
     openUrl: String => Unit,
     notify: (String, String) => Unit
 ):
@@ -22,15 +23,27 @@ class App(
   private var meetings = Vector.empty[Meeting]
   private var handled = Set.empty[(String, Instant)]
   private var autoOpen = true
+  private var labelParts = LabelPart.values.toSet
   private var problem = Option.empty[FetchError]
   private var nextFetch = Instant.MIN
   private var fetching = false
   private var loggingIn = false
 
   def start(): Unit =
+    onMain(loadSettings())()
     // The scheduler's clock stops during suspend, so each tick compares wall-clock times instead of
     // scheduling a task per meeting.
     mainThread.scheduleWithFixedDelay(() => guarded(tick()), 0, 1, TimeUnit.SECONDS)
+
+  private def loadSettings(): Unit =
+    settings.labelParts match
+      case Right(parts) => labelParts = parts
+      case Left(reason) => notify("設定ファイルを読めませんでした", reason)
+
+  private def toggle(part: LabelPart): Unit =
+    val shown = !labelParts(part)
+    labelParts = if shown then labelParts + part else labelParts - part
+    settings.save(part, shown).left.foreach(notify("設定を保存できませんでした", _))
 
   private def tick(): Unit =
     val now = Instant.now()
@@ -87,9 +100,11 @@ class App(
     val separator = Option.when(upcoming.nonEmpty)(MenuItem.Separator)
     tray.show(
       icon = if problem.isEmpty then NormalIcon else WarningIcon,
-      label = TrayLabel.text(meetings, now, zone),
+      label = TrayLabel.text(meetings, now, zone, labelParts),
       menu = upcoming ++ separator ++ loginItem ++ Vector(
         MenuItem.Check("自動で開く", autoOpen, onMain { autoOpen = !autoOpen }),
+        MenuItem.Check("会議名を表示", labelParts(LabelPart.Title), onMain(toggle(LabelPart.Title))),
+        MenuItem.Check("残り時間を表示", labelParts(LabelPart.Countdown), onMain(toggle(LabelPart.Countdown))),
         MenuItem.Action("終了", () => sys.exit(0))
       )
     )

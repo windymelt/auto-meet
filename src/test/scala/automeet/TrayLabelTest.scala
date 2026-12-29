@@ -10,7 +10,8 @@ class TrayLabelTest extends munit.FunSuite:
   private def meeting(title: String, start: String, end: String) =
     Meeting(title, title, at(start), at(end), "https://meet.google.com/abc-defg-hij")
 
-  private def label(now: String, meetings: Meeting*): String = TrayLabel.text(meetings.toVector, at(now), zone)
+  private def label(now: String, meetings: Meeting*): String = 
+    TrayLabel.text(meetings.toVector, at(now), zone, LabelPart.values.toSet)
 
   test("the time left is in hours and minutes, then minutes, then minutes and seconds") {
     val weekly = meeting("週次定例", "15:00:00", "16:00:00")
@@ -40,6 +41,13 @@ class TrayLabelTest extends munit.FunSuite:
   test("tomorrow's meetings are not shown") {
     val tomorrow = Meeting("A", "A", at("10:00:00").plusSeconds(86400), at("11:00:00").plusSeconds(86400), "")
     assertEquals(label("23:00:00", tomorrow), "")
+  }
+
+  test("only the chosen parts are shown") {
+    val weekly = Vector(meeting("週次定例", "15:00:00", "16:00:00"))
+    val choices = Seq(Set(LabelPart.Title), Set(LabelPart.Countdown), Set.empty[LabelPart])
+    val labels = choices.map(parts => Seq("13:35:00", "15:00:00").map(t => TrayLabel.text(weekly, at(t), zone, parts)))
+    assertEquals(labels, Seq(Seq("週次定例", "🟠 週次定例"), Seq("1h25m", "🟠"), Seq("", "")))
   }
 
   test("a title longer than 20 characters is cut") {

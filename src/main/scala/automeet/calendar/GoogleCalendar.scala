@@ -2,11 +2,11 @@ package automeet.calendar
 
 import java.net.URI
 import java.net.http.HttpRequest
-import java.nio.file.{Files, Path}
+import java.nio.file.Files
 import java.time.Instant
 import scala.util.Try
 import scala.util.control.NonFatal
-import automeet.{CalendarSource, FetchError, Meeting}
+import automeet.{CalendarSource, Desktop, FetchError, Meeting}
 
 /** The primary Google Calendar of the logged-in user. */
 class GoogleCalendar private (oauth: OAuth) extends CalendarSource:
@@ -55,8 +55,7 @@ object GoogleCalendar:
 
   /** Returns the calendar for the OAuth client in the user's config directory, or why it cannot be used. */
   def load(): Either[String, GoogleCalendar] =
-    val config = sys.env.getOrElse("XDG_CONFIG_HOME", s"${sys.props("user.home")}/.config")
-    val file = Path.of(config, "auto-meet", "client.json")
+    val file = Desktop.configFile("client.json")
     if !Files.exists(file) then Left(s"$file がありません。")
     else
       Try(upickle.default.read[OAuthClientFile](Files.readString(file)).installed).toEither.left

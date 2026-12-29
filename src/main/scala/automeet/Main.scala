@@ -10,5 +10,5 @@ import automeet.calendar.GoogleCalendar
       Console.err.println(problem)
       sys.exit(1)
     case Right(calendar) =>
-      App(calendar, Desktop.openUrl, Desktop.notify).start()
+      App(calendar, SettingsFile(Desktop.configFile("auto-meet.conf")), Desktop.openUrl, Desktop.notify).start()
       CountDownLatch(1).await()

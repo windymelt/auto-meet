@@ -9,6 +9,7 @@ lazy val root = (project in file("."))
       "com.github.hypfvieh" % "dbus-java-core" % "5.2.2",
       "com.github.hypfvieh" % "dbus-java-transport-native-unixsocket" % "5.2.2",
       "com.lihaoyi" %% "upickle" % "4.4.3",
+      "com.typesafe" % "config" % "1.4.10",
       "org.slf4j" % "slf4j-nop" % "2.0.17",
       "org.scalameta" %% "munit" % "1.2.1" % Test
     ),

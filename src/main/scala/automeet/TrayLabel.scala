@@ -2,21 +2,28 @@ package automeet
 
 import java.time.{Duration, Instant, ZoneId}
 
+/** A part of the tray label that the user can turn on and off. */
+enum LabelPart:
+  case Title, Countdown
+
 /** The text shown next to the tray icon. */
 object TrayLabel:
   private val MaxTitleLength = 20
 
   /** Returns the meeting in progress, or else today's next meeting with the time left until it starts.
     *
-    * The text is empty if there is neither.
+    * It has only the given `parts`, and is empty if there are no parts or no such meeting.
     */
-  def text(meetings: Vector[Meeting], now: Instant, zone: ZoneId): String =
+  def text(meetings: Vector[Meeting], now: Instant, zone: ZoneId, parts: Set[LabelPart]): String =
     val current = meetings.filter(_.isInProgress(now)).maxByOption(_.start)
     val next = Meeting.upcomingToday(meetings, now, zone).minByOption(_.start)
-    current
-      .map(m => s"🟠 ${shorten(m.title)}")
-      .orElse(next.map(m => s"${shorten(m.title)} ${countdown(Duration.between(now, m.start))}"))
-      .getOrElse("")
+    def title(meeting: Meeting) = Option.when(parts(LabelPart.Title))(shorten(meeting.title))
+    val words = current
+      .map(m => Option.when(parts.nonEmpty)("🟠") ++ title(m))
+      .orElse(next.map { m =>
+        title(m) ++ Option.when(parts(LabelPart.Countdown))(countdown(Duration.between(now, m.start)))
+      })
+    words.getOrElse(Nil).mkString(" ")
 
   private def shorten(title: String): String =
     if title.codePointCount(0, title.length) <= MaxTitleLength then title
