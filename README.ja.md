@@ -54,6 +54,12 @@ sbtとGraalVM 25が必要です。`JAVA_HOME` にGraalVMを指定します。
 sbt test
 ```
 
+コードを整形し、未使用のコードを取り除きます。このコマンドで変わるコードは、CIが不合格にします。
+
+```sh
+sbt "scalafixAll; scruff check --fix; scruffFmt"
+```
+
 アプリをビルドして導入します。
 
 ```sh

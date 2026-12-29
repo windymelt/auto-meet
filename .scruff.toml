@@ -1,0 +1,6 @@
+version = "0.4.6"
+dialect = "scala3"
+max-column = 120
+
+[lint]
+extend-select = ["organize_imports"]

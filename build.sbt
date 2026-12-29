@@ -1,4 +1,5 @@
 scalaVersion := "3.3.7"
+semanticdbEnabled := true
 
 lazy val root = (project in file("."))
   .enablePlugins(NativeImagePlugin)
@@ -11,7 +12,7 @@ lazy val root = (project in file("."))
       "com.lihaoyi" %% "upickle" % "4.4.3",
       "com.typesafe" % "config" % "1.4.10",
       "org.slf4j" % "slf4j-nop" % "2.0.17",
-      "org.scalameta" %% "munit" % "1.2.1" % Test
+      "org.scalameta" %% "munit" % "1.2.1" % Test,
     ),
     Compile / mainClass := Some("dev.capslock.automeet.main"),
     nativeImageInstalled := true,
