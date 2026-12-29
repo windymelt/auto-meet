@@ -26,6 +26,9 @@ object Platform:
     if crypto.RAND_bytes(out.at(0), n) != 1 then sys.error("no randomness")
     out
 
+  /** Returns the file of the running program. */
+  def executable: Path = Path.of("/proc/self/exe").toRealPath()
+
   /** Returns the time zone of the system. */
   def zone: ZoneId =
     val name = sys.env.getOrElse("TZ", Path.of("/etc/localtime").toRealPath().toString.split("/zoneinfo/").last)
@@ -35,3 +38,4 @@ object Platform:
   def locale: Locale =
     val name = Seq("LC_ALL", "LC_MESSAGES", "LANG").flatMap(sys.env.get).find(_.nonEmpty).getOrElse("en")
     Locale.forLanguageTag(name.takeWhile(_.isLetter))
+end Platform

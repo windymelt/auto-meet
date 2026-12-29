@@ -32,8 +32,15 @@ trait Messages:
   def loginTimedOut(minutes: Long): String
   def noRefreshToken: String
 
+  def usage: String
   def alreadyRunning: String
   def useTrayIcon: String
+
+  def aboutToInstall: String
+  def startAtLogin: String
+  def installed(startsAtLogin: Boolean): String
+  def nothingChanged: String
+  def cannotChange(file: String, reason: String): String
 end Messages
 
 object Messages:
@@ -61,8 +68,26 @@ object Messages:
     def googleAnswered(error: String) = s"Google answered: $error"
     def loginTimedOut(minutes: Long) = s"The login was not completed within $minutes minutes."
     def noRefreshToken = "Google did not return a refresh token."
+
+    def usage =
+      """Usage: auto-meet [setup]
+        |
+        |Without an argument, stays in the tray and opens meetings when they start.
+        |
+        |  setup  Install the app and add it to the applications menu""".stripMargin
+
     def alreadyRunning = "Auto Meet is already running"
     def useTrayIcon = "Use the menu of its tray icon."
+    def aboutToInstall = "This installs Auto Meet as ~/.local/bin/auto-meet and adds it to the applications menu."
+    def startAtLogin = "Start it automatically at login?"
+
+    def installed(startsAtLogin: Boolean) =
+      s"""Installed. You can start Auto Meet from the applications menu.
+         |${if startsAtLogin then "It starts automatically at login." else "It does not start automatically at login."}
+         |If Auto Meet is running, quit it and start it again.""".stripMargin
+
+    def nothingChanged = "Stopped without changing anything."
+    def cannotChange(file: String, reason: String) = s"Cannot change $file: $reason"
   end English
 
   private object Japanese extends Messages:
@@ -85,7 +110,25 @@ object Messages:
     def googleAnswered(error: String) = s"Googleの応答: $error"
     def loginTimedOut(minutes: Long) = s"${minutes}分以内にログインが完了しませんでした。"
     def noRefreshToken = "Googleからリフレッシュトークンが返りませんでした。"
+
+    def usage =
+      """使い方: auto-meet [setup]
+        |
+        |引数を付けないと、トレイに常駐し、会議を開始時刻に開きます。
+        |
+        |  setup  インストールし、スタートメニューに登録します""".stripMargin
+
     def alreadyRunning = "Auto Meet はすでに起動しています"
     def useTrayIcon = "トレイアイコンのメニューから操作できます。"
+    def aboutToInstall = "Auto Meet を ~/.local/bin/auto-meet にインストールし、スタートメニューに登録します。"
+    def startAtLogin = "ログイン時に自動で起動しますか?"
+
+    def installed(startsAtLogin: Boolean) =
+      s"""インストールしました。スタートメニューの「Auto Meet」から起動できます。
+         |${if startsAtLogin then "ログイン時に自動で起動します。" else "ログイン時に自動では起動しません。"}
+         |Auto Meet を実行中の場合は、終了してから起動し直してください。""".stripMargin
+
+    def nothingChanged = "何も変更せずに終了しました。"
+    def cannotChange(file: String, reason: String) = s"$file を変更できませんでした: $reason"
   end Japanese
 end Messages

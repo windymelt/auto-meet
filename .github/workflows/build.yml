@@ -59,7 +59,7 @@ jobs:
         run: |
           mkdir "$NAME"
           cp target/out/native0.5/scala-*/auto-meet/auto-meet-release-fast "$NAME/auto-meet"
-          cp auto-meet.desktop LICENSE "$NAME"
+          cp LICENSE "$NAME"
           cp -r licenses "$NAME"
           tar czf "$NAME.tar.gz" "$NAME"
 
