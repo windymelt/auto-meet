@@ -93,6 +93,9 @@ final class Client:
   def call(dest: String, path: String, interface: String, member: String, args: Value*): Vector[Value] =
     connection.call(dest, path, interface, member, args*)
 
+  /** Takes `name` on the bus until this connection closes. Returns false if another process has it. */
+  def takeName(name: String): Boolean = connection.takeName(name)
+
   def close(): Unit = connection.close()
 
 
@@ -104,7 +107,7 @@ final class Client:
  */
 final class Service(name: String, signalRules: Seq[String])(handle: (Service, Call) => Option[Seq[Value]]):
   private val connection = Connection()
-  connection.requestName(name)
+  if !connection.takeName(name) then sys.error(s"Another process has the name $name")
   signalRules.foreach(connection.addMatch)
   Thread(() => connection.serve(handle(this, _))).start()
 
@@ -129,8 +132,12 @@ private class Connection:
     dbus_connection_close(c)
     dbus_connection_unref(c)
 
-  /** Lets other processes address this connection as `name`. */
-  def requestName(name: String): Unit = Zone(withError(e => dbus_bus_request_name(c, toCString(name), 0.toUInt, e)))
+  /** Lets other processes address this connection as `name`. Returns false if another process has the name. */
+  def takeName(name: String): Boolean =
+    val doNotQueue = 4.toUInt
+    val exists = 3
+    Zone(withError(e => dbus_bus_request_name(c, toCString(name), doNotQueue, e))) != exists
+
   /** Receives the signals that match `rule`. */
   def addMatch(rule: String): Unit = Zone(withError(e => dbus_bus_add_match(c, toCString(rule), e)))
 

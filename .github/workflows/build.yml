@@ -77,9 +77,12 @@ jobs:
           others=$(grep -vE '^(libdbus-1\.so\.3|libcurl\.so\.4|libcrypto\.so\.3|libidn2\.so\.0|libz\.so\.1|libc\.so\.6|libm\.so\.6|ld-linux-.*)$' needed.txt || true)
           test -z "$others"
 
-      - name: Check that the app serves its tray menu
+      - name: Check that the app serves its tray menu, and that a second one only notifies
         run: |
-          export LC_ALL=C.UTF-8 XDG_CONFIG_HOME="$RUNNER_TEMP/config"
+          export LC_ALL=C.UTF-8 XDG_CONFIG_HOME="$RUNNER_TEMP/config" PATH="$RUNNER_TEMP/bin:$PATH"
+          mkdir "$RUNNER_TEMP/bin"
+          printf '#!/bin/sh\necho "$*" > "$RUNNER_TEMP/notified.txt"\n' > "$RUNNER_TEMP/bin/notify-send"
+          chmod +x "$RUNNER_TEMP/bin/notify-send"
           mkdir -p "$XDG_CONFIG_HOME/auto-meet"
           echo '{"installed": {"client_id": "", "client_secret": ""}}' > "$XDG_CONFIG_HOME/auto-meet/client.json"
           dbus-run-session -- bash -c '
@@ -88,9 +91,12 @@ jobs:
               com.canonical.dbusmenu GetLayout iias 0 -1 0 | tee menu.txt
             busctl --user call "org.kde.StatusNotifierItem-$!-1" /StatusNotifierItem \
               org.freedesktop.DBus.Properties GetAll s org.kde.StatusNotifierItem | tee icon.txt
+            timeout 5 "$NAME/auto-meet"; echo $? > second.txt; sleep 1
             kill $!'
           grep -q '"Quit"' menu.txt
           grep -q '"IconName"' icon.txt
+          grep -qx 0 second.txt
+          grep -q "already running" "$RUNNER_TEMP/notified.txt"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

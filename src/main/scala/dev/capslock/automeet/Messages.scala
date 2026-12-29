@@ -31,6 +31,9 @@ trait Messages:
   def googleAnswered(error: String): String
   def loginTimedOut(minutes: Long): String
   def noRefreshToken: String
+
+  def alreadyRunning: String
+  def useTrayIcon: String
 end Messages
 
 object Messages:
@@ -58,6 +61,9 @@ object Messages:
     def googleAnswered(error: String) = s"Google answered: $error"
     def loginTimedOut(minutes: Long) = s"The login was not completed within $minutes minutes."
     def noRefreshToken = "Google did not return a refresh token."
+    def alreadyRunning = "Auto Meet is already running"
+    def useTrayIcon = "Use the menu of its tray icon."
+  end English
 
   private object Japanese extends Messages:
     def openAutomatically = "自動で開く"
@@ -79,4 +85,7 @@ object Messages:
     def googleAnswered(error: String) = s"Googleの応答: $error"
     def loginTimedOut(minutes: Long) = s"${minutes}分以内にログインが完了しませんでした。"
     def noRefreshToken = "Googleからリフレッシュトークンが返りませんでした。"
+    def alreadyRunning = "Auto Meet はすでに起動しています"
+    def useTrayIcon = "トレイアイコンのメニューから操作できます。"
+  end Japanese
 end Messages
