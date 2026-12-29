@@ -4,6 +4,8 @@ English | [日本語](README.ja.md)
 
 A GNOME tray app that opens your Google Meet meetings in the browser when they start.
 
+![The tray icon with the next meeting and the time left, and its menu](docs/tray.png)
+
 - Opens the meetings you accepted or created on your primary Google calendar, with the right Google account. Events without a Google Meet link are not shown
 - Shows the next meeting and the time left next to the tray icon, or 🟠 and the title during a meeting
 - Lists the rest of today's meetings in the tray menu
