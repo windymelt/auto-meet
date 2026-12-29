@@ -12,7 +12,7 @@ class App(
     settings: SettingsFile,
     openUrl: String => Unit,
     notify: (String, String) => Unit
-):
+)(using messages: Messages):
   import App.*
 
   // Every field below is read and written only on `mainThread`. Blocking calls to the calendar
@@ -38,12 +38,12 @@ class App(
   private def loadSettings(): Unit =
     settings.labelParts match
       case Right(parts) => labelParts = parts
-      case Left(reason) => notify("設定ファイルを読めませんでした", reason)
+      case Left(reason) => notify(messages.cannotReadSettings, reason)
 
   private def toggle(part: LabelPart): Unit =
     val shown = !labelParts(part)
     labelParts = if shown then labelParts + part else labelParts - part
-    settings.save(part, shown).left.foreach(notify("設定を保存できませんでした", _))
+    settings.save(part, shown).left.foreach(notify(messages.cannotSaveSettings, _))
 
   private def tick(): Unit =
     val now = Instant.now()
@@ -70,7 +70,7 @@ class App(
     problem = Some(error)
     error match
       case FetchError.LoginRequired(_) =>
-        notify("Googleへのログインが必要です", s"トレイアイコンのメニューから「${loginLabel(error)}」を選んでください。")
+        notify(messages.loginRequired, messages.chooseFromMenu(loginLabel(error)))
       case FetchError.Unavailable(reason) => Console.err.println(s"Cannot read the calendar: $reason")
 
   private def login(): Unit =
@@ -82,7 +82,7 @@ class App(
           case Right(()) =>
             problem = None
             nextFetch = Instant.MIN
-          case Left(reason) => notify("Googleにログインできませんでした", reason)
+          case Left(reason) => notify(messages.cannotLogIn, reason)
       }
 
   private def open(meeting: Meeting): Unit =
@@ -102,12 +102,16 @@ class App(
       icon = if problem.isEmpty then NormalIcon else WarningIcon,
       label = TrayLabel.text(meetings, now, zone, labelParts),
       menu = upcoming ++ separator ++ loginItem ++ Vector(
-        MenuItem.Check("自動で開く", autoOpen, onMain { autoOpen = !autoOpen }),
-        MenuItem.Check("会議名を表示", labelParts(LabelPart.Title), onMain(toggle(LabelPart.Title))),
-        MenuItem.Check("残り時間を表示", labelParts(LabelPart.Countdown), onMain(toggle(LabelPart.Countdown))),
-        MenuItem.Action("終了", () => sys.exit(0))
+        MenuItem.Check(messages.openAutomatically, autoOpen, onMain { autoOpen = !autoOpen }),
+        MenuItem.Check(messages.showTitle, labelParts(LabelPart.Title), onMain(toggle(LabelPart.Title))),
+        MenuItem.Check(messages.showCountdown, labelParts(LabelPart.Countdown), onMain(toggle(LabelPart.Countdown))),
+        MenuItem.Action(messages.quit, () => sys.exit(0))
       )
     )
+
+  private def loginLabel(error: FetchError): String = error match
+    case FetchError.LoginRequired(false) => messages.logIn
+    case _                               => messages.logInAgain
 
   private def onMain(action: => Unit): () => Unit =
     () => mainThread.execute(() => guarded { action; render(Instant.now()) })
@@ -129,10 +133,6 @@ object App:
 
   /** Identifies one opening: a meeting moved to another time is opened again. */
   private def keyOf(meeting: Meeting): (String, Instant) = (meeting.id, meeting.start)
-
-  private def loginLabel(error: FetchError): String = error match
-    case FetchError.LoginRequired(false) => "ログイン"
-    case _                               => "再ログイン"
 
   /** Runs `action`, logging failures, because an exception would cancel the periodic tick. */
   private def guarded(action: => Unit): Unit =

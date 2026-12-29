@@ -2,6 +2,7 @@
 Type=Application
 Name=Auto Meet
 Comment=Opens Google Meet meetings when they start
+Comment[ja]=Google Meetの会議を開始時刻に開きます
 Exec=auto-meet
 Icon=camera-web-symbolic
 Terminal=false

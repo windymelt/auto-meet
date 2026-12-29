@@ -2,7 +2,7 @@ package dev.capslock.automeet.calendar
 
 import java.time.OffsetDateTime
 import upickle.default.Reader
-import dev.capslock.automeet.Meeting
+import dev.capslock.automeet.{Meeting, Messages}
 
 /** One page of the response of the Calendar API's events.list. */
 private[automeet] case class EventPage(
@@ -14,7 +14,7 @@ private[automeet] case class Event(
     id: String,
     start: EventTime,
     end: EventTime,
-    summary: String = "(タイトルなし)",
+    summary: Option[String] = None,
     description: String = "",
     location: String = "",
     hangoutLink: String = "",
@@ -26,7 +26,7 @@ private[automeet] case class Event(
     *
     * Its URL selects the user's account, because the browser may be logged in to several.
     */
-  def toMeeting: Option[Meeting] =
+  def toMeeting(using messages: Messages): Option[Meeting] =
     for
       start <- start.dateTime
       end <- end.dateTime
@@ -34,7 +34,7 @@ private[automeet] case class Event(
       user <- attendingUser
     yield Meeting(
       id,
-      summary,
+      summary.getOrElse(messages.untitled),
       OffsetDateTime.parse(start).toInstant,
       OffsetDateTime.parse(end).toInstant,
       s"$url?${Http.formEncode(Map("authuser" -> user.email))}"

@@ -5,6 +5,7 @@ A GNOME tray app that opens your Google Meet meetings in the browser when they s
 - Opens the meetings you accepted or created on your primary Google calendar, with the right Google account
 - Shows the next meeting and the time left next to the tray icon, or 🟠 and the title during a meeting
 - Lists the rest of today's meetings in the tray menu
+- Speaks English and Japanese, following the language of your desktop
 
 ## Requirements
 
@@ -25,19 +26,19 @@ A GNOME tray app that opens your Google Meet meetings in the browser when they s
    install -Dm644 auto-meet.desktop ~/.config/autostart/auto-meet.desktop
    ```
 
-4. Run `auto-meet`, and choose ログイン (log in) from the tray menu.
+4. Run `auto-meet`, and choose Log in from the tray menu.
 
 The app can only read your calendar events. It keeps the login in the desktop's keyring.
 
 ## Settings
 
-Turn the title and the time left on and off with 会議名を表示 and 残り時間を表示 in the tray menu. The app saves the choices in `~/.config/auto-meet/auto-meet.conf`, or in `$XDG_CONFIG_HOME/auto-meet/auto-meet.conf` if `XDG_CONFIG_HOME` is set.
+Turn the title and the time left on and off with Show title and Show time left in the tray menu. The app saves the choices in `~/.config/auto-meet/auto-meet.conf`, or in `$XDG_CONFIG_HOME/auto-meet/auto-meet.conf` if `XDG_CONFIG_HOME` is set.
 
 You can also edit this file, which is in the [HOCON](https://github.com/lightbend/config/blob/main/HOCON.md) format. Edits apply when the app starts.
 
 ```hocon
-showTitle = true      # 会議名を表示
-showCountdown = true  # 残り時間を表示
+showTitle = true
+showCountdown = true
 ```
 
 ## Development
@@ -48,7 +49,7 @@ Run the tests:
 sbt test
 ```
 
-After changing the D-Bus code or a dependency, update the native image's class list. This starts the app; use the changed features, then choose 終了 (quit) from the tray menu:
+After changing the D-Bus code or a dependency, update the native image's class list. This starts the app; use the changed features, then choose Quit from the tray menu:
 
 ```sh
 sbt nativeImageRunAgent

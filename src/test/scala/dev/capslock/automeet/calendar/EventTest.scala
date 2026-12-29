@@ -1,9 +1,11 @@
 package dev.capslock.automeet.calendar
 
 import java.time.Instant
-import dev.capslock.automeet.Meeting
+import java.util.Locale
+import dev.capslock.automeet.{Meeting, Messages}
 
 class EventTest extends munit.FunSuite:
+  private given Messages = Messages.of(Locale.ENGLISH)
   private val url = "https://meet.google.com/abc-defg-hij"
   private val urlForMe = s"$url?authuser=me%2Bwork%40example.com"
   private val time = """"start":{"dateTime":"2027-01-05T10:00:00+09:00"},"end":{"dateTime":"2027-01-05T10:30:00+09:00"}"""
@@ -36,6 +38,12 @@ class EventTest extends munit.FunSuite:
 
   test("an event the user created and then declined is ignored") {
     assertEquals(meetings(s"""$time,$link,"creator":{"self":true},${response("declined")}"""), Vector.empty)
+  }
+
+  test("an event without a title is named so") {
+    val event = s"""{"items":[{"id":"e1",$time,$link,${response("accepted")}}]}"""
+    val titles = upickle.default.read[EventPage](event).items.flatMap(_.toMeeting).map(_.title)
+    assertEquals(titles, Vector("(No title)"))
   }
 
   test("all-day events and events without a Meet URL are ignored") {

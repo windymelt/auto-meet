@@ -6,10 +6,10 @@ import java.nio.file.Files
 import java.time.Instant
 import scala.util.Try
 import scala.util.control.NonFatal
-import dev.capslock.automeet.{CalendarSource, Desktop, FetchError, Meeting}
+import dev.capslock.automeet.{CalendarSource, Desktop, FetchError, Meeting, Messages}
 
 /** The primary Google Calendar of the logged-in user. */
-class GoogleCalendar private (oauth: OAuth) extends CalendarSource:
+class GoogleCalendar private (oauth: OAuth)(using Messages) extends CalendarSource:
 
   def fetch(from: Instant, until: Instant): Either[FetchError, Vector[Meeting]] =
     try
@@ -54,10 +54,10 @@ object GoogleCalendar:
     "nextPageToken,items(id,summary,description,location,hangoutLink,start,end,creator(self,email),attendees(self,email,responseStatus))"
 
   /** Returns the calendar for the OAuth client in the user's config directory, or why it cannot be used. */
-  def load(): Either[String, GoogleCalendar] =
+  def load()(using messages: Messages): Either[String, GoogleCalendar] =
     val file = Desktop.configFile("client.json")
-    if !Files.exists(file) then Left(s"$file がありません。")
+    if !Files.exists(file) then Left(messages.fileMissing(file.toString))
     else
       Try(upickle.default.read[OAuthClientFile](Files.readString(file)).installed).toEither.left
-        .map(_ => s"$file が、デスクトップアプリ用のOAuthクライアントのJSONではありません。")
+        .map(_ => messages.notDesktopClient(file.toString))
         .map(client => GoogleCalendar(OAuth(client, Keyring("auto-meet", "Auto Meet"))))

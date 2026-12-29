@@ -9,14 +9,14 @@ import java.util.Base64
 import java.util.concurrent.{CompletableFuture, TimeUnit, TimeoutException}
 import com.sun.net.httpserver.HttpServer
 import upickle.default.{Reader, read}
-import dev.capslock.automeet.FetchError
+import dev.capslock.automeet.{FetchError, Messages}
 
 /** The JSON file that Google Cloud provides for an OAuth client of the desktop app type. */
 private[calendar] case class OAuthClientFile(installed: OAuthClient) derives Reader
 private[calendar] case class OAuthClient(client_id: String, client_secret: String) derives Reader
 
 /** The user's Google login. The refresh token is kept in `keyring`. */
-private[calendar] class OAuth(client: OAuthClient, keyring: Keyring):
+private[calendar] class OAuth(client: OAuthClient, keyring: Keyring)(using messages: Messages):
   import OAuth.*
 
   @volatile private var cached = Option.empty[(String, Instant)]
@@ -42,7 +42,7 @@ private[calendar] class OAuth(client: OAuthClient, keyring: Keyring):
       server.createContext("/", exchange => {
         val query = parseQuery(Option(exchange.getRequestURI.getRawQuery).getOrElse(""))
         val isRedirect = query.get("state").contains(state)
-        val body = (if isRedirect then "このタブを閉じて、デスクトップに戻ってください。" else "Not found").getBytes(UTF_8)
+        val body = (if isRedirect then messages.closeThisTab else "Not found").getBytes(UTF_8)
         exchange.getResponseHeaders.set("Content-Type", "text/plain; charset=utf-8")
         exchange.sendResponseHeaders(if isRedirect then 200 else 404, body.length)
         exchange.getResponseBody.write(body)
@@ -62,9 +62,9 @@ private[calendar] class OAuth(client: OAuthClient, keyring: Keyring):
         ))}")
       val query = redirect.get(LoginTimeoutMinutes, TimeUnit.MINUTES)
       query.get("code") match
-        case None       => Left(s"Googleの応答: ${query.getOrElse("error", "不明")}")
+        case None       => Left(messages.googleAnswered(query.getOrElse("error", "?")))
         case Some(code) => exchangeCode(code, verifier, redirectUri)
-    catch case _: TimeoutException => Left(s"${LoginTimeoutMinutes}分以内にログインが完了しませんでした。")
+    catch case _: TimeoutException => Left(messages.loginTimedOut(LoginTimeoutMinutes))
     finally server.stop(1)
 
   private def exchangeCode(code: String, verifier: String, redirectUri: String): Either[String, Unit] =
@@ -78,7 +78,7 @@ private[calendar] class OAuth(client: OAuthClient, keyring: Keyring):
     else
       val token = read[TokenResponse](response.body)
       token.refresh_token match
-        case None => Left("Googleからリフレッシュトークンが返りませんでした。")
+        case None => Left(messages.noRefreshToken)
         case Some(refreshToken) =>
           keyring.save(refreshToken)
           remember(token)
