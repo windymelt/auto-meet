@@ -16,6 +16,8 @@ lazy val root = (project in file("."))
     Compile / mainClass := Some("automeet.main"),
     nativeImageInstalled := true,
     nativeImageOptions += "--no-fallback",
+    // nativeImageRunAgent adds the classes that the run used by reflection to the list that
+    // nativeImage reads. Merging keeps the classes that the run did not use.
     nativeImageAgentMerge := true,
     nativeImageAgentOutputDir := (Compile / resourceDirectory).value / "META-INF" / "native-image" / "automeet"
   )

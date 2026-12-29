@@ -18,6 +18,9 @@ enum MenuItem:
 
 /** An icon with a menu in the desktop's tray. It stays there until the process exits. */
 class Tray(id: String, title: String):
+  // dbus-java finds the interfaces, signals and structs of this package by reflection. The native
+  // image includes only the ones listed in reachability-metadata.json, and a missing one fails when
+  // it is first used, not at build time. `sbt nativeImageRunAgent` adds the classes used in that run.
   private val connection = DBusConnectionBuilder.forSessionBus().withShared(false).build()
   private val menu = MenuObject()
   private val item = ItemObject(id, title)
