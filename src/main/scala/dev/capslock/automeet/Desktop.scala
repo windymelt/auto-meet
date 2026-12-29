@@ -13,9 +13,15 @@ object Desktop:
   def openUrl(url: String): Unit = run("xdg-open", url)
 
   /** Returns the path of this app's file `name` in the user's config directory. */
-  def configFile(name: String): Path =
-    val config = sys.env.getOrElse("XDG_CONFIG_HOME", s"${sys.props("user.home")}/.config")
-    Path.of(config, "auto-meet", name)
+  def configFile(name: String): Path = configHome.resolve("auto-meet").resolve(name)
+
+  def configHome: Path = sys.env.get("XDG_CONFIG_HOME").fold(home.resolve(".config"))(Path.of(_))
+  def dataHome: Path = sys.env.get("XDG_DATA_HOME").fold(home.resolve(".local/share"))(Path.of(_))
+
+  /** The directory of the user's own programs. */
+  def executables: Path = home.resolve(".local/bin")
+
+  private def home: Path = Path.of(sys.props("user.home"))
 
   private def run(command: String*): Unit =
     ProcessBuilder(command*).redirectOutput(Redirect.DISCARD).redirectError(Redirect.DISCARD).start()

@@ -59,7 +59,7 @@ jobs:
         run: |
           mkdir "$NAME"
           cp target/out/native0.5/scala-*/auto-meet/auto-meet-release-fast "$NAME/auto-meet"
-          cp auto-meet.desktop LICENSE "$NAME"
+          cp LICENSE "$NAME"
           cp -r licenses "$NAME"
           tar czf "$NAME.tar.gz" "$NAME"
 
@@ -76,21 +76,6 @@ jobs:
           # libc, libm and the loader are parts of glibc.
           others=$(grep -vE '^(libdbus-1\.so\.3|libcurl\.so\.4|libcrypto\.so\.3|libidn2\.so\.0|libz\.so\.1|libc\.so\.6|libm\.so\.6|ld-linux-.*)$' needed.txt || true)
           test -z "$others"
-
-      - name: Check that the app serves its tray menu
-        run: |
-          export LC_ALL=C.UTF-8 XDG_CONFIG_HOME="$RUNNER_TEMP/config"
-          mkdir -p "$XDG_CONFIG_HOME/auto-meet"
-          echo '{"installed": {"client_id": "", "client_secret": ""}}' > "$XDG_CONFIG_HOME/auto-meet/client.json"
-          dbus-run-session -- bash -c '
-            "$NAME/auto-meet" & sleep 5
-            busctl --user call -- "org.kde.StatusNotifierItem-$!-1" /MenuBar \
-              com.canonical.dbusmenu GetLayout iias 0 -1 0 | tee menu.txt
-            busctl --user call "org.kde.StatusNotifierItem-$!-1" /StatusNotifierItem \
-              org.freedesktop.DBus.Properties GetAll s org.kde.StatusNotifierItem | tee icon.txt
-            kill $!'
-          grep -q '"Quit"' menu.txt
-          grep -q '"IconName"' icon.txt
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

@@ -22,15 +22,18 @@ A GNOME tray app that opens your Google Meet meetings in the browser when they s
 
 1. In the Google Cloud console, [enable the Google Calendar API](https://console.cloud.google.com/flows/enableapi?apiid=calendar-json.googleapis.com).
 2. [Create an OAuth client](https://console.cloud.google.com/auth/clients) of the type "Desktop app", and save its JSON as `~/.config/auto-meet/client.json`. If the app's audience is External, also add yourself as a [test user](https://console.cloud.google.com/auth/audience).
-3. Download the app, and make it start at login:
+3. Download the app and set it up:
 
    ```sh
    curl -fL https://github.com/windymelt/auto-meet/releases/latest/download/auto-meet-$(uname -m)-linux.tar.gz | tar xz
-   install -Dm755 auto-meet-$(uname -m)-linux/auto-meet ~/.local/bin/auto-meet
-   install -Dm644 auto-meet-$(uname -m)-linux/auto-meet.desktop ~/.config/autostart/auto-meet.desktop
+   ./auto-meet-$(uname -m)-linux/auto-meet setup
    ```
 
-4. Run `auto-meet`, and choose Log in from the tray menu.
+   This installs the app as `~/.local/bin/auto-meet`, adds it to the applications menu, and asks whether to start it at login.
+
+4. Start Auto Meet from the applications menu, and choose Log in from the tray menu.
+
+To update the app, do step 3 again, then quit Auto Meet and start it again.
 
 The app can only read your calendar events. It keeps the login in the desktop's keyring.
 
@@ -49,7 +52,7 @@ showCountdown = true
 
 You need sbt, a JDK, Clang, and the development packages of libdbus, libcurl, OpenSSL, libidn2 and zlib.
 
-Run the tests:
+Run the tests, which also need `dbus-daemon` and `busctl`:
 
 ```sh
 sbt test
@@ -65,7 +68,7 @@ Build the app and install it:
 
 ```sh
 sbt nativeLinkReleaseFast
-install -Dm755 target/out/native0.5/scala-*/auto-meet/auto-meet-release-fast ~/.local/bin/auto-meet
+target/out/native0.5/scala-*/auto-meet/auto-meet-release-fast setup
 ```
 
 ## License

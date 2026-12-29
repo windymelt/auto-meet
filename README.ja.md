@@ -22,15 +22,18 @@ Google Meetの会議を、開始時刻にブラウザで開くGNOME用のトレ�
 
 1. Google Cloudコンソールで、[Google Calendar APIを有効にします](https://console.cloud.google.com/flows/enableapi?apiid=calendar-json.googleapis.com)。
 2. 種類が「デスクトップ アプリ」の[OAuthクライアントを作成](https://console.cloud.google.com/auth/clients)し、JSONを `~/.config/auto-meet/client.json` に保存します。アプリの対象が「外部」の場合は、自分を[テストユーザー](https://console.cloud.google.com/auth/audience)に追加します。
-3. アプリをダウンロードし、ログイン時に自動で起動するようにします。
+3. アプリをダウンロードし、`setup` を実行します。
 
    ```sh
    curl -fL https://github.com/windymelt/auto-meet/releases/latest/download/auto-meet-$(uname -m)-linux.tar.gz | tar xz
-   install -Dm755 auto-meet-$(uname -m)-linux/auto-meet ~/.local/bin/auto-meet
-   install -Dm644 auto-meet-$(uname -m)-linux/auto-meet.desktop ~/.config/autostart/auto-meet.desktop
+   ./auto-meet-$(uname -m)-linux/auto-meet setup
    ```
 
-4. `auto-meet` を起動し、トレイメニューから「ログイン」を選びます。
+   アプリを `~/.local/bin/auto-meet` にインストールし、スタートメニューに登録します。ログイン時に自動で起動するかどうかは、実行中に選びます。
+
+4. スタートメニューから「Auto Meet」を起動し、トレイメニューから「ログイン」を選びます。
+
+アプリを更新するときは、手順3をもう一度実行し、Auto Meetを終了してから起動し直します。
 
 アプリがカレンダーに対してできるのは、予定の読み取りだけです。ログイン情報は、デスクトップのキーリングに保存します。
 
@@ -49,7 +52,7 @@ showCountdown = true
 
 sbt、JDK、Clangと、libdbus、libcurl、OpenSSL、libidn2、zlibの開発用パッケージが必要です。
 
-テストを実行します。
+テストを実行します。`dbus-daemon` と `busctl` も必要です。
 
 ```sh
 sbt test
@@ -65,7 +68,7 @@ sbt "scalafixAll; scruff check --fix; scruffFmt"
 
 ```sh
 sbt nativeLinkReleaseFast
-install -Dm755 target/out/native0.5/scala-*/auto-meet/auto-meet-release-fast ~/.local/bin/auto-meet
+target/out/native0.5/scala-*/auto-meet/auto-meet-release-fast setup
 ```
 
 ## ライセンス
