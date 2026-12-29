@@ -1,0 +1,20 @@
+scalaVersion := "3.3.7"
+
+lazy val root = (project in file("."))
+  .enablePlugins(NativeImagePlugin)
+  .settings(
+    name := "auto-meet",
+    scalacOptions ++= Seq("-deprecation", "-feature", "-Wunused:all"),
+    libraryDependencies ++= Seq(
+      "com.github.hypfvieh" % "dbus-java-core" % "5.2.2",
+      "com.github.hypfvieh" % "dbus-java-transport-native-unixsocket" % "5.2.2",
+      "com.lihaoyi" %% "upickle" % "4.4.3",
+      "org.slf4j" % "slf4j-nop" % "2.0.17",
+      "org.scalameta" %% "munit" % "1.2.1" % Test
+    ),
+    Compile / mainClass := Some("automeet.main"),
+    nativeImageInstalled := true,
+    nativeImageOptions += "--no-fallback",
+    nativeImageAgentMerge := true,
+    nativeImageAgentOutputDir := (Compile / resourceDirectory).value / "META-INF" / "native-image" / "automeet"
+  )
